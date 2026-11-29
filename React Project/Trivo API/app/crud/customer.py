@@ -14,7 +14,7 @@ async def view_customer_package(db:AsyncSession):
     data= await db.execute(select(Package).where(Package.active == True))
     packs = data.scalars().all()
     return packs
-async def view_customer_package_detail_id(id:int, db:AsyncSession):
+async def view_package_detail_id(id:int, db:AsyncSession):
     data = await db.execute(select(Package).where(Package.id == id))
     pack=data.scalar_one_or_none()
     if not pack:
@@ -91,8 +91,12 @@ async def view_customer_package_detail_id(id:int, db:AsyncSession):
     # packages.append(items)  
     return items    
 
-async def view_customer_package_detail(db:AsyncSession):
-    data= await db.execute(select(Package).where(Package.active == True))
+async def view_package_detail(db:AsyncSession, active_only:bool=True):
+    query = select(Package)
+    if active_only:
+        query = query.where(Package.active == True)
+
+    data= await db.execute(query)
     packs = data.scalars().all()
     packages = []
     

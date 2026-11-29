@@ -121,7 +121,7 @@ function Details({ des, id, delDes }) {
           title="Add / Modify Images"
           onClick={() => {
             userData.setDestination(des);
-            navigate('/packages/adddestination/imageDestination');
+            navigate('/adddestination/imageDestination');
           }}
         >
           <i className="bi bi-image text-info mx-3"></i>
@@ -133,7 +133,7 @@ function Details({ des, id, delDes }) {
           title="Edit destination"
           onClick={() => {
             userData.setDestination(des);
-            navigate('/packages/adddestination');
+            navigate('/adddestination');
           }}
         >
           <i className="bi bi-pencil-square text-info mx-3"></i>

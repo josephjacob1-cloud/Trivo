@@ -3,11 +3,20 @@ from uuid import UUID
 from app.core.OAuth import verify_token
 from app.core.config import USER_CUSTOMER, USER_AGENT
 from app.db.database import get_db
-from app.crud.customer import book_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_customer_package_detail, view_customer_package_detail_id
+from app.crud.customer import book_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.schema.customer import BookingCreate, ContactUsCreate, PackageReviewCreate, PackageReviewUpdate
+from app.core.OAuth import allow_roles
+from app.crud.customer import view_package_detail
 
 router = APIRouter()
+
+@router.get("/packages")
+async def get_customer_packages(
+    db: AsyncSession = Depends(get_db),
+    current_user: dict = Depends(allow_roles("customer"))
+):
+    return await view_package_detail(db)
 
 @router.get("/viewCustomerPackages")
 async def viewCustomerPackages(db:AsyncSession=Depends(get_db), payload:dict = Depends(verify_token)):
@@ -20,11 +29,18 @@ async def viewCustomerPackagesDetail(db:AsyncSession=Depends(get_db), payload:di
     print(payload.get("role"), USER_CUSTOMER, USER_AGENT)
     if payload.get("role") not in (USER_CUSTOMER, USER_AGENT):
        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only customer can se the packages") 
-    return await view_customer_package_detail(db)
+    return await view_package_detail(db)
 
 @router.get("/viewCustomerPackagesDetailById/{id}")
-async def viewCustomerPackagesDetailById(id:int, db:AsyncSession=Depends(get_db), payload:dict = Depends(verify_token)):
-    return await view_customer_package_detail_id(id, db)
+async def viewCustomerPackagesDetailById(id:int, db:AsyncSession=Depends(get_db), current_user: dict = Depends(allow_roles("customer", "agent", "consultant"))):
+    package = await view_package_detail_id(id, db)
+    if current_user["role"] == "customer" and not package.get("status"):
+        raise HTTPException(
+            status_code=404,
+            detail="Package not found"
+        )
+
+    return package
 
 
 @router.post("/bookPackage")

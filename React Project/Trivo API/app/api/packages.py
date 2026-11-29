@@ -11,11 +11,18 @@ from app.crud.packages import add_package_categories, get_package_categories, ad
 from app.core.upload import imageUpload
 
 import uuid
+from app.core.OAuth import allow_roles
+from app.crud.customer import view_package_detail
 
 router = APIRouter()
 
+@router.get("/public")
+async def get_public_packages(
+    db: AsyncSession = Depends(get_db)
+):
+    return await view_package_detail(db)
 
-@router.post("addCoverImage")
+@router.post("/addCoverImage")
 async def add_cover_image(image:UploadFile = File(...)):
     return imageUpload(image, UPLOAD_DIR_PACKAGE_COVER)
     # allowed_types = {        
@@ -137,7 +144,8 @@ async def addPackages(
     maxGuests: int = Form(...),
     minimumAge: int = Form(...),
     cancellationPolicy: str = Form(...),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    current_user: dict = Depends(allow_roles("agent", "consultant"))
 ):
     try:
         destination_id_list = [
@@ -196,7 +204,9 @@ async def addPackages(
 
 
 @router.get("/getPackages")
-async def getPackages(db:AsyncSession=Depends(get_db)):
+async def getPackages(db:AsyncSession=Depends(get_db), current_user: dict = Depends(
+        allow_roles("agent", "consultant")
+    )):
     return await get_package(db)
 
 # @router.patch("/updatePackage/{id}")
@@ -227,7 +237,8 @@ async def updatePackage(
     minimumAge: int | None = Form(None),
     cancellationPolicy: str | None = Form(None),
     image: UploadFile | None = File(None),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    current_user: dict = Depends(allow_roles("agent", "consultant"))
 ):
     try:
         update_data = {}
@@ -323,18 +334,18 @@ async def updatePackage(
 
 
 @router.patch("/disablePackage/{id}")
-async def disablePackage(id:int, db:AsyncSession=Depends(get_db)):
+async def disablePackage(id:int, db:AsyncSession=Depends(get_db),current_user: dict = Depends(allow_roles("agent", "consultant"))):
     return await disable_package(id, db)
 
-@router.patch("/enablePackage")
-async def enablePackage(id:int, db:AsyncSession=Depends(get_db)):
+@router.patch("/enablePackage/{id}")
+async def enablePackage(id:int, db:AsyncSession=Depends(get_db),current_user: dict = Depends(allow_roles("agent", "consultant"))):
     return await enable_package(id, db)
 
 
 @router.post("/addPackageCategories")
-async def addPackageCategories(cat:PackageCategoryCreate, db:AsyncSession=Depends(get_db)):
+async def addPackageCategories(cat:PackageCategoryCreate, db:AsyncSession=Depends(get_db),current_user: dict = Depends(allow_roles("agent", "consultant"))):
     return await add_package_categories(cat, db)
 
 @router.get("/getPackageCategories")
-async def getPackageCategories(db:AsyncSession=Depends(get_db)):
+async def getPackageCategories(db:AsyncSession=Depends(get_db),current_user: dict = Depends(allow_roles("agent", "consultant"))):
     return await get_package_categories(db)

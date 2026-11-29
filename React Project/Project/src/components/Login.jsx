@@ -3,7 +3,7 @@ import UserContext from './UserContext'
 import '../css/style.css'
 import { useNavigate } from 'react-router-dom'
 import { userLogin } from '../api/authAPI'
-import {loginUser} from "../utils/authUtils"
+import { loginUser } from "../utils/authUtils"
 
 export default function Login() {
     const userData = useContext(UserContext)
@@ -21,10 +21,13 @@ export default function Login() {
                 return false;
             }
             const params = { username, password }
-            const data = await userLogin(params)           
-            loginUser(data);            
-            navigate(-1)
-            
+            const data = await userLogin(params)
+            // loginUser(data);            
+            // navigate(-1)
+            loginUser(data);
+            userData.setUserRole(data.role);
+            navigate("/packages", { replace: true });
+
         } catch (error) {
             setServerResponse("Error : " + error.message)
         }

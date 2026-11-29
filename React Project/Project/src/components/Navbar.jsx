@@ -14,8 +14,8 @@ export default function Navbar() {
     const role = localStorage.getItem("role");
     const location = useLocation();
     const packagePath =
-        role === "customer" ? "/customer/packages" :
-        role === "agent" ? "/agent/packages" :
+        // role === "customer" ? "/customer/packages" :
+        // role === "agent" ? "/agent/packages" :
         "/packages";
 
     const isPackagesActive =
@@ -76,6 +76,13 @@ export default function Navbar() {
                             <>
                                 <NavLink to="/customer/mybooking">
                                     <span className="nav-link">My Bookings</span>
+                                </NavLink>
+                            </>
+                        )}
+                        {role === "agent" && (
+                            <>
+                                <NavLink to="/agent/allBookings">
+                                    <span className="nav-link">All Bookings</span>
                                 </NavLink>
                             </>
                         )}

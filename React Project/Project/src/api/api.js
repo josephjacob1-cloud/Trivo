@@ -14,6 +14,7 @@ export const USER_PASSWORD_UPDATE = `/auth/changeUserPassword`
 // PACKAGES
 
 //CUSTOMER VIEW
+export const GET_PACKAGES = `/packages/public` // only active pages without log in
 export const GET_PACKAGES_CUSTOMERS=`/customer/viewCustomerPackagesDetail`;
 export const GET_PACKAGE_BY_ID=`/customer/viewCustomerPackagesDetailById`;
 //Admin view show all

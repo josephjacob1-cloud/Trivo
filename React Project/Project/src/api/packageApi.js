@@ -1,9 +1,22 @@
 import { apiRequest } from "./apiClient";
-import { GET_PACKAGES_CUSTOMERS, GET_ALL_PACKAGES, DISABLE_PACKAGE, ADD_PACKAGE, UPDATE_PACKAGE, GET_PACKAGE_BY_ID } from "./api";
+import { GET_PACKAGES, GET_ALL_PACKAGES, DISABLE_PACKAGE, ADD_PACKAGE, UPDATE_PACKAGE, GET_PACKAGE_BY_ID, GET_PACKAGES_CUSTOMERS } from "./api";
 
+
+export async function getPackagesByRole(userRole) {
+  if (userRole === "agent" || userRole === "consultant") {
+    return apiRequest(GET_ALL_PACKAGES);
+  }
+
+  if (userRole === "customer") {
+    return apiRequest(GET_PACKAGES_CUSTOMERS);
+  }
+
+  // Guest (not logged in)
+  return apiRequest(GET_PACKAGES);
+}
 
 export async function getPackages() {
-  return apiRequest(GET_PACKAGES_CUSTOMERS);
+  return apiRequest(GET_PACKAGES);
 }
 
 //ADMIN VIEW

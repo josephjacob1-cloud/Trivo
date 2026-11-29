@@ -1,35 +1,54 @@
 import '../../css/style.css'
-import image2 from '../../assets/slider/image2.jpg'
+// import image2 from '../../assets/slider/image2.jpg'
 import { useContext, useEffect, useState } from 'react';
 import UserContext from '../UserContext';
 import { useNavigate } from 'react-router-dom';
-import { BASE_URL, GET_PACKAGES_CUSTOMERS } from '../../api/api';
-import { getPackages } from '../../api/packageApi';
+import { BASE_URL } from '../../api/api';
+import { getPackagesByRole } from '../../api/packageApi';
 export default function Packages() {
 
 
     const userData = useContext(UserContext)
+    const [userRole, setUserRole] = useState(userData.userRole)
     // const packages = userData.places.slice(0, 12);
     const [packages, setPackages] = useState([])
     const navigate = useNavigate()
-    const role = localStorage.getItem("role");
+    // const role = localStorage.getItem("role");
     const [searchKey, setSearchKey] = useState("")
     // const [destinationFilter, setDestinationFilter] = useState("");
     // const [durationFilter, setDurationFilter] = useState("");
     // const [budgetFilter, setBudgetFilter] = useState("");
     // const [sortBy, setSortBy] = useState("latest");
-    
+
+    // useEffect(() => {
+    //     window.scrollTo(0, 0);
+    //     handlePackages()
+    // }, [])
+
     useEffect(() => {
         window.scrollTo(0, 0);
-        handlePackages()
-    }, [])
 
+        const fetchPackages = async () => {
+            // console.log("Current userRole:", userRole);
+
+            try {
+                const data = await getPackagesByRole(userRole);
+
+                console.log("Packages received:", data);
+                setPackages(data);
+            } catch (err) {
+                console.error("Failed to fetch packages:", err.message);
+            }
+        };
+
+        fetchPackages();
+    }, [userRole]);
 
     const handlePackages = async () => {
         console.log("fetching DB")
         try {
 
-            const data = await getPackages()
+            const data = await getPackagesByRole(userRole)
             setPackages(data)
             // userData.setPlaces(data)
             // packages = data;            
@@ -57,10 +76,10 @@ export default function Packages() {
             <div className='packagesHeadSec'>
                 <div style={{ textAlign: 'right' }} className='pt-2 px-2'>
                     {/* <button className='btn btn-info text-white fw-bold' onClick={(e)=>navigate('addpackage')}>+Add Package</button> */}
-                    {(role === "agent" || role === "consultant") && (
+                    {(userRole === "agent" || userRole === "consultant") && (
                         <button
                             className="btn btn-info text-white fw-bold"
-                            onClick={() => navigate("/addpackage")}
+                            onClick={() => navigate("/packages/add")}
                         >
                             + Add Package
                         </button>
@@ -163,7 +182,7 @@ export default function Packages() {
                                     key={p.id}
                                     pack={p}
                                     path={BASE_URL}
-                                    select={userData.setSelectedPackage}
+                                // select={userData.setSelectedPackage}
                                 />
                             ))
                         ) : (
@@ -182,7 +201,7 @@ export default function Packages() {
         </div>
     </>)
 }
-function Card({ pack, path, select }) {
+function Card({ pack, path }) {
     const navigate = useNavigate()
     const coverImage = pack.coverImage
         ? `${path.replace(/\/+$/, "")}/${pack.coverImage.replace(/^\/+/, "")}`
@@ -194,7 +213,11 @@ function Card({ pack, path, select }) {
         <img src={coverImage} alt={pack.packageName} className='placeImg' />
         <div className="placeCardText">
             <p className='pTitleTxt'>{pack.packageName}</p>
-            <p className='pLocTxr'>{pack.destination[0].city} | {pack.destination[0].country}</p>
+            <p className='pLocTxr'>
+                {pack.destination?.length > 0
+                    ? `${pack.destination[0].city} | ${pack.destination[0].country}`
+                    : "Destination not specified"}
+            </p>
         </div>
     </div>
 
