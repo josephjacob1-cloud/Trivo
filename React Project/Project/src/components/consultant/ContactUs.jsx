@@ -1,31 +1,47 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { submitContact } from "../../api/customerApi";
+import { getUserProfile } from "../../api/authAPI";
 
 const ContactUs = () => {
+  console.log("contact US page")
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
   const [subject, setSubject] = useState("")
   const [message, setMessage] = useState("")
-  const handleSubmit = async(e)=>{
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    console.log("Form submitted"); 
-    const params = {name, email, phone,subject,message}
-     console.log("Contact form data:", params);
-    try{
+    console.log("Form submitted");
+    const params = { name, email, phone, subject, message }
+    console.log("Contact form data:", params);
+    try {
       const data = await submitContact(params);
-       console.log("API response:", data);
+      console.log("API response:", data);
     } catch (error) {
-        console.error("Contact API error:", error);
+      console.error("Contact API error:", error);
     }
   }
+  const fetchUser = async () => {
+    const userID = localStorage.getItem("userID");
+    console.log(" user id : "+userID)
+    if (userID != null) {
+      const data = await getUserProfile(userID);
+      console.log("User Profile:---", data);
+      setName(data.name)
+      setEmail(data.email)
+      setPhone(data.phone)
+    }
+  }  
+  useEffect(() => {
+    fetchUser()
+  },[])
   return (
     <section className="py-5 bg-light">
       <div className="container">
 
         {/* Heading */}
         <div className="text-center mb-5">
-          <h2 className="fw-bold " style={{color:'teal'}}>Contact Us</h2>
+          <h2 className="fw-bold " style={{ color: 'teal' }}>Contact Us</h2>
           <p className="lead text-muted">
             We'd love to hear from you. Get in touch with Trivo World.
           </p>
@@ -41,7 +57,7 @@ const ContactUs = () => {
                 <h4 className="mb-4">Get In Touch</h4>
 
                 <div className="mb-4">
-                  <h6 className="" style={{color:'teal'}}>📍 Address</h6>
+                  <h6 className="" style={{ color: 'teal' }}>📍 Address</h6>
                   <p className="text-muted mb-0">
                     Trivo World Travels<br />
                     Thrissur, Kerala<br />
@@ -50,21 +66,21 @@ const ContactUs = () => {
                 </div>
 
                 <div className="mb-4">
-                  <h6 className="" style={{color:'teal'}}>📞 Phone</h6>
+                  <h6 className="" style={{ color: 'teal' }}>📞 Phone</h6>
                   <p className="text-muted mb-0">
                     +91 98765 43210
                   </p>
                 </div>
 
                 <div className="mb-4">
-                  <h6 className="" style={{color:'teal'}}>✉ Email</h6>
+                  <h6 className="" style={{ color: 'teal' }}>✉ Email</h6>
                   <p className="text-muted mb-0">
                     info@trivoworld.com
                   </p>
                 </div>
 
                 <div>
-                  <h6 className="" style={{color:'teal'}}>🕒 Office Hours</h6>
+                  <h6 className="" style={{ color: 'teal' }}>🕒 Office Hours</h6>
                   <p className="text-muted mb-0">
                     Monday - Saturday<br />
                     9:00 AM - 6:00 PM
@@ -95,7 +111,7 @@ const ContactUs = () => {
                         className="form-control"
                         placeholder="Enter your name"
                         value={name}
-                        onChange={(e)=>setName(e.target.value)}
+                        onChange={(e) => setName(e.target.value)}
                         required
                       />
                     </div>
@@ -109,7 +125,7 @@ const ContactUs = () => {
                         className="form-control"
                         placeholder="Enter your email"
                         value={email}
-                        onChange={(e)=>setEmail(e.target.value)}
+                        onChange={(e) => setEmail(e.target.value)}
                         required
                       />
                     </div>
@@ -125,7 +141,7 @@ const ContactUs = () => {
                       className="form-control"
                       placeholder="Enter your phone number"
                       value={phone}
-                      onChange={(e)=>setPhone(e.target.value)}
+                      onChange={(e) => setPhone(e.target.value)}
                       required
                     />
                   </div>
@@ -139,7 +155,7 @@ const ContactUs = () => {
                       className="form-control"
                       placeholder="Subject"
                       value={subject}
-                      onChange={(e)=>setSubject(e.target.value)}
+                      onChange={(e) => setSubject(e.target.value)}
                       required
                     />
                   </div>
@@ -153,14 +169,14 @@ const ContactUs = () => {
                       rows="5"
                       placeholder="Write your message..."
                       value={message}
-                      onChange={(e)=>setMessage(e.target.value)}
+                      onChange={(e) => setMessage(e.target.value)}
                     ></textarea>
                   </div>
 
                   <button
                     type="submit"
                     className="btn text-white px-4"
-                    style={{backgroundColor:'teal'}}
+                    style={{ backgroundColor: 'teal' }}
                   >
                     Send Message
                   </button>

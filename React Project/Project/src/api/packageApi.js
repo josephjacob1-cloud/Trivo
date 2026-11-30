@@ -1,5 +1,5 @@
 import { apiRequest } from "./apiClient";
-import { GET_PACKAGES, GET_ALL_PACKAGES, DISABLE_PACKAGE, ADD_PACKAGE, UPDATE_PACKAGE, GET_PACKAGE_BY_ID, GET_PACKAGES_CUSTOMERS } from "./api";
+import { GET_PACKAGES, GET_ALL_PACKAGES, DISABLE_PACKAGE, ADD_PACKAGE, UPDATE_PACKAGE, GET_PACKAGE_BY_ID, GET_PACKAGES_CUSTOMERS, GET_ALL_BOOKINGS, ADD_REVIEW } from "./api";
 
 
 export async function getPackagesByRole(userRole) {
@@ -52,5 +52,16 @@ export const getPackageById = async (id) => {
   console.log("getPackageById - ", id)
     return await apiRequest(`${GET_PACKAGE_BY_ID}/${id}`, {
         method: "GET"
+    });
+};
+
+export const getAllBookings = async() =>{
+  return await apiRequest(GET_ALL_BOOKINGS);
+}
+
+export const addPackageReview = async (reviewData) => {
+    return await apiRequest(ADD_REVIEW, {
+        method: "POST",
+        body: JSON.stringify(reviewData)
     });
 };

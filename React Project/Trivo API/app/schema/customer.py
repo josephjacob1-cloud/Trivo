@@ -1,6 +1,6 @@
 from uuid import UUID
 from datetime import date
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 class BookingCreate(BaseModel):
   package_id:int
@@ -18,9 +18,9 @@ class ContactUsCreate(BaseModel):
 class PackageReviewCreate(BaseModel):
   package_id:int
   user_id:UUID 
-  rating:int =""
+  rating: int = Field(ge=1, le=5)
   review:str =""
 
 class PackageReviewUpdate(BaseModel): 
-  rating:int =""
+  rating:int =0
   review:str =""

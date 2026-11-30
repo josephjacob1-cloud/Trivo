@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlalchemy import select
 from app.db.database import get_db
+from app.model.destination import Destination
 from app.schema.packages import PackageCategoryCreate, PackageCreate, PackageUpdate
 from app.model.packages import Package, PackageCategories
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,7 +40,7 @@ async def add_package(pack:PackageCreate, cover:str, db:AsyncSession):
     return new_pack
 
 async def get_package(db:AsyncSession):
-    data = await db.execute(select(Package))
+    data = await db.execute(select(Package, Destination).where())
     return data.scalars().all()
 
 # async def update_package(id:int, pack:PackageUpdate,db:AsyncSession):

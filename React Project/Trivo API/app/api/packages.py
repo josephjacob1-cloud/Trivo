@@ -207,7 +207,8 @@ async def addPackages(
 async def getPackages(db:AsyncSession=Depends(get_db), current_user: dict = Depends(
         allow_roles("agent", "consultant")
     )):
-    return await get_package(db)
+    # return await get_package(db)
+    return await view_package_detail(db, False)
 
 # @router.patch("/updatePackage/{id}")
 # async def updatePackage(id:int, pack:PackageUpdate, db:AsyncSession=Depends(get_db)):

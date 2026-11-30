@@ -36,6 +36,8 @@ import DestinationImages from './components/destination/DestinationImages'
 import Unauthorized from './components/unauthorized'
 import Profile from './components/Profile'
 import Booking from './components/customer/Booking'
+import UserManagement from './components/customer/UserManagement'
+import Users from './components/customer/Users'
 
 
 
@@ -47,7 +49,7 @@ function App() {
 
   //  let places = []
   const [places, setPlaces] = useState([])
-  
+
   const [selectedPackage, setSelectedPackage] = useState(null);
   // const [selectedPackage, setSelectedPackage] = useState([]);
   const [totalConsultantList, setTotalConsultantList] = useState([])
@@ -55,7 +57,7 @@ function App() {
   const [destination, setDestination] = useState({})
   const [userRole, setUserRole] = useState(
     localStorage.getItem("role")
-);
+  );
   const userData = { page, setPage, selectedPackage, setSelectedPackage, places, setPlaces, consultants, setConsultants, setTotalConsultantList, destination, setDestination, userRole, setUserRole }
   // useEffect(() => {
   //   console.log(selectedPackage.name)
@@ -113,72 +115,115 @@ function App() {
             <Route path='unauthorized' element={<Unauthorized></Unauthorized>}></Route>
             <Route path='profile' element={<Profile></Profile>}></Route>
 
-            <Route path="/packages" element={ <Packages />} />
+            <Route path="/packages" element={<Packages />} />
 
 
             <Route element={<ProtectedRoute allowedRoles={["agent", "customer", "consultant"]} />}>
               <Route path="packages/view/:id" element={<PackageView />} />
               <Route path="profile" element={<Profile />} />
             </Route>
-            
+
 
             <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
-            <Route path="customer" element={<Outlet />}>
-              {/* <Route path="/customer/packages" element={<Packages />} /> */}
-              <Route path="booking/:id" element={<Booking />}></Route>
-            </Route>
-              
-
-            {/* Customer bookings */}
-            <Route path="/customer/mybooking" element={<MyBooking />}>
-              <Route path="" element={<MyTours />} />
-              <Route path="enquiry" element={<MyEnquiry />} />
-              <Route path="support" element={<MySupport />} />
-              <Route path="approvals" element={<MyApprovals />} />
-            </Route>
-
-            {/* Customer profile */}
-            
-
-          </Route>
-
-          <Route element={<ProtectedRoute allowedRoles={["agent", "consultant"]}> </ProtectedRoute>}>
-            <Route path='' element={<Outlet />} >
-              {/* <Route path='/agent/packages' element={<Packages/>}></Route> */}
-              {/* <Route path='/agent/packages/view/:id' element={<PackageView></PackageView>}></Route> */}
-              <Route path='/packages/add' element={<PackageManagement></PackageManagement>}>
-                <Route path="" element={<PackageCreate></PackageCreate>}></Route>
-                <Route path="packagelist" element={<PackageList></PackageList>}></Route>
-                <Route path='packageapprovals' element={<PackageApprovals></PackageApprovals>}></Route>
-
-              </Route>
-              <Route path='adddestination' element={<DestinationManagement></DestinationManagement>}>
-                <Route path='' element={<DestinationCreate></DestinationCreate>}></Route>
-                <Route path='destinationlist' element={<DestinationList></DestinationList>}></Route>
-                <Route path='imageDestination' element={<DestinationImages></DestinationImages>}></Route>
+              <Route path="customer" element={<Outlet />}>
+                {/* <Route path="/customer/packages" element={<Packages />} /> */}
+                <Route path="booking/:id" element={<Booking />}></Route>
               </Route>
 
 
-            </Route>
-            <Route path='booking' element={<MyBooking></MyBooking>}>
-              <Route path='' element={<MyTours></MyTours>}></Route>
-              <Route path='enquiry' element={<MyEnquiry></MyEnquiry>}></Route>
-              <Route path='support' element={<MySupport></MySupport>}></Route>
-              <Route path='approvals' element={<MyApprovals></MyApprovals>}></Route>
+              {/* Customer bookings */}
+              <Route path="/customer/mybooking" element={<MyBooking />}>
+                <Route path="" element={<MyTours />} />
+                <Route path="enquiry" element={<MyEnquiry />} />
+                <Route path="support" element={<MySupport />} />
+                <Route path="approvals" element={<MyApprovals />} />
+              </Route>
+
+              {/* Customer profile */}
+
+
             </Route>
 
-            <Route path='consultant' element={<Consultant></Consultant>}>
-              <Route path='' element={<ConsultantList></ConsultantList>}></Route>
-              <Route path='reports' element={<ConsultantReports></ConsultantReports>}></Route>
-              <Route path='tours' element={<ConsultantAssign></ConsultantAssign>}></Route>
-              <Route path='addnew' element={<ConsultantRegistration></ConsultantRegistration>}></Route>
+            <Route element={<ProtectedRoute allowedRoles={["agent"]} />}>
+              <Route path='/agent/users' element={<UserManagement></UserManagement>}>
+                <Route path='' index element={<Users user="allusers" />} />
+                <Route path='customers' index element={<Users user="customer" />} />
+                <Route path='consultants' index element={<Users user="consultant" />} />
+                <Route path='restrictedusers' index element={<Users user="restricteduser" />} />
+              </Route>
             </Route>
-          </Route>
 
-        </Routes>
-        <Footer></Footer>
-      </UserContext.Provider>
-    </div >
+
+            <Route element={<ProtectedRoute allowedRoles={["agent", "consultant"]} />}>
+
+              {/* Agent All Bookings */}
+              <Route path="/agent/allBookings" element={<MyBooking />}>
+                <Route index element={<MyTours />} />
+                <Route path="enquiry" element={<MyEnquiry />} />
+                <Route path="support" element={<MySupport />} />
+                <Route path="approvals" element={<MyApprovals />} />
+              </Route>
+
+              {/* Package Management */}
+              <Route path="/packages/add" element={<PackageManagement />}>
+                <Route index element={<PackageCreate />} />
+                <Route path="packagelist" element={<PackageList />} />
+                <Route path="packageapprovals" element={<PackageApprovals />} />
+              </Route>
+
+              {/* Destination Management */}
+              <Route path="/adddestination" element={<DestinationManagement />}>
+                <Route index element={<DestinationCreate />} />
+                <Route path="destinationlist" element={<DestinationList />} />
+                <Route path="imageDestination" element={<DestinationImages />} />
+              </Route>
+
+              {/* Consultant Management */}
+              <Route path="/consultant" element={<Consultant />}>
+                <Route index element={<ConsultantList />} />
+                <Route path="reports" element={<ConsultantReports />} />
+                <Route path="tours" element={<ConsultantAssign />} />
+                <Route path="addnew" element={<ConsultantRegistration />} />
+              </Route>
+
+            </Route>
+
+            {/* <Route element={<ProtectedRoute allowedRoles={["agent", "consultant"]}> </ProtectedRoute>}>
+              <Route path='' element={<Outlet />} >
+                <Route path='/packages/add' element={<PackageManagement></PackageManagement>}>
+                  <Route path="" element={<PackageCreate></PackageCreate>}></Route>
+                  <Route path="packagelist" element={<PackageList></PackageList>}></Route>
+                  <Route path='packageapprovals' element={<PackageApprovals></PackageApprovals>}></Route>
+
+                </Route>
+                <Route path='adddestination' element={<DestinationManagement></DestinationManagement>}>
+                  <Route path='' element={<DestinationCreate></DestinationCreate>}></Route>
+                  <Route path='destinationlist' element={<DestinationList></DestinationList>}></Route>
+                  <Route path='imageDestination' element={<DestinationImages></DestinationImages>}></Route>
+                </Route>
+
+                <Route path="/agent/allBookings" element={<MyBooking />}>
+                  <Route index element={<MyTours />} />
+                  <Route path="enquiry" element={<MyEnquiry />} />
+                  <Route path="support" element={<MySupport />} />
+                  <Route path="approvals" element={<MyApprovals />} />
+                </Route>
+
+              </Route>
+
+
+              <Route path='consultant' element={<Consultant></Consultant>}>
+                <Route path='' element={<ConsultantList></ConsultantList>}></Route>
+                <Route path='reports' element={<ConsultantReports></ConsultantReports>}></Route>
+                <Route path='tours' element={<ConsultantAssign></ConsultantAssign>}></Route>
+                <Route path='addnew' element={<ConsultantRegistration></ConsultantRegistration>}></Route>
+              </Route>
+            </Route> */}
+
+          </Routes>
+          <Footer></Footer>
+        </UserContext.Provider>
+      </div >
 
     </>
   )

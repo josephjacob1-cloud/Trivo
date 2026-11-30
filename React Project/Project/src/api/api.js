@@ -11,18 +11,39 @@ export const USER_PROFILE=`/auth/getUser`
 export const USER_PROFILE_UPDATE = `/auth/updateUser`
 export const USER_PASSWORD_UPDATE = `/auth/changeUserPassword`
 
+
+export const GET_ALL_USERS = `/agent/getAllUsers`
+export const GET_ALL_CUSTOMERS= `/agent/getAllCustomers`
+export const GET_ALL_CONSULTANTS = `/agent/getAllConsultant`
+export const GET_DEACTIVATED_USERS = `/agent/getDeactivatedUsers`
+
+export const ACTIVATE_USER = `/agent/activateUser`
+export const DEACTIVATE_USER = `/agent/deactivateUser` 
+
 // PACKAGES
 
 //CUSTOMER VIEW
 export const GET_PACKAGES = `/packages/public` // only active pages without log in
 export const GET_PACKAGES_CUSTOMERS=`/customer/viewCustomerPackagesDetail`;
 export const GET_PACKAGE_BY_ID=`/customer/viewCustomerPackagesDetailById`;
+
+export const ADD_REVIEW = `/customer/addReview`
+
+
+
+
+
+
+
+
 //Admin view show all
 export const GET_ALL_PACKAGES=`/packages/getPackages`;
 
 export const DISABLE_PACKAGE=`/packages/disablePackage`;
 export const ADD_PACKAGE = `/packages/addPackage`;
 export const UPDATE_PACKAGE = `/packages/updatePackage`;
+
+
 
 
 export const BOOK_PACKAGE = `/customer/bookPackage`;
@@ -36,6 +57,9 @@ export const SUBMIT_CONTACT = `/customer/contactUs`
 
 
 // AGENT
+
+export const GET_ALL_BOOKINGS = `/agent/getAllBooking`
+
 
 // DESTINATION
 

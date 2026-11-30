@@ -84,16 +84,19 @@ export default function Navbar() {
                                 <NavLink to="/agent/allBookings">
                                     <span className="nav-link">All Bookings</span>
                                 </NavLink>
+                                 <NavLink to="/agent/users">
+                                    <span className="nav-link">Users</span>
+                                </NavLink>
                             </>
                         )}
 
-                        {role === "agent" && (
+                        {/* {role === "agent" && (
                             <>
                                 <NavLink to="/agent/consultant">
                                     <span className="nav-link">Consultant</span>
                                 </NavLink>
                             </>
-                        )}
+                        )} */}
                         <NavLink to={'contact'}><span className="nav-link" >Contact</span></NavLink>
                         <NavLink to={'about'}><span className="nav-link" >About</span></NavLink>
                         <NavLink to={'login'}><span className="nav-link" onClick={(e) => onLogOut()} style={{ cursor: 'pointer' }}>
