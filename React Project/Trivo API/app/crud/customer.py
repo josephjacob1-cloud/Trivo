@@ -193,6 +193,48 @@ async def book_package(data:BookingCreate, db:AsyncSession, payload:dict):
    await db.refresh(new_booking)
    return new_booking
 
+async def cancel_package(id:UUID, db:AsyncSession, payload:dict):
+    booking_data = await db.execute(select(Booking).where(Booking.id==id))
+    booking = booking_data.scalar_one_or_none()
+    if not booking:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found")
+    if str(booking.customer_id) != str(payload.get("id")):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You are not authorized to cancel this booking")
+    if booking.status == "cancelled":
+        raise HTTPException(status_code=400,detail="Booking is already cancelled")
+    
+    booking.status = "cancelled"
+    await db.commit()
+    await db.refresh(booking)
+    return  "Booking cancelled successfully"
+
+async def block_package(id:UUID, db:AsyncSession, payload:dict):
+    booking_data = await db.execute(select(Booking).where(Booking.id==id))
+    booking = booking_data.scalar_one_or_none()
+    if not booking:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found")
+    # if str(booking.customer_id) != str(payload.get("id")):
+    #     raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You are not authorized to block this booking")
+    if booking.status == "cancelled":
+        raise HTTPException(status_code=400,detail="Booking is already cancelled")
+    if booking.status == "blocked":
+        raise HTTPException(status_code=400,detail="Booking is already blocked")
+
+    booking.status = "blocked"
+    await db.commit()
+    await db.refresh(booking)
+    return  "Booking blocked successfully"
+
+async def unblock_package(id:UUID, db:AsyncSession, payload:dict):
+    booking_data = await db.execute(select(Booking).where(Booking.id==id))
+    booking = booking_data.scalar_one_or_none()
+    if not booking:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found")
+
+    booking.status = "confirmed"
+    await db.commit()
+    await db.refresh(booking)
+    return  "Booking unblocked successfully"
 
 async def get_my_booking(db:AsyncSession, payload:dict):
     data = await db.execute(select(Booking, Package).join(Package, Booking.package_id==Package.id).where(Booking.customer_id==payload.get("id")))
@@ -220,10 +262,34 @@ async def get_my_booking(db:AsyncSession, payload:dict):
     # packs = data.scalars().all()
     # return packs
 
-# async def get_my_booking(db:AsyncSession, payload:dict):
-#     data = await db.execute(select(Booking).where(Booking.customer_id==payload.get("id")))
-#     packs = data.scalars().all()
-#     return packs
+async def get_my_booking_by_id(id:UUID, db:AsyncSession, payload:dict):
+    data = await db.execute(select(Booking, Package, User).join(Package, Booking.package_id==Package.id).join(User, Booking.customer_id==User.id).where(Booking.id==id))
+    myBookings = data.one_or_none()
+    if not myBookings:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    if payload.get("role") !="agent":
+        if payload.get("role") =="agent" or str(myBookings[0].customer_id) != str(payload.get("id")):
+            raise HTTPException(status_code=403, detail="You are not authorized to view this booking")
+    b,p,u = myBookings
+    return {
+        "id": b.id,  
+        "userName": u.name,
+        "package_id": p.id,
+        "package_name": p.name,
+        "booking_number": b.booking_number,
+        "travel_date": b.travel_date,
+        "number_of_adults":b.number_of_adults ,
+        "number_of_children":b.number_of_children ,
+        "total_amount":b.total_amount,
+        "payment_status": b.payment_status,
+        "status": b.status,           
+        "currency":b.currency ,
+        "discount":b.discount ,
+        "coverImage":p.coverImage,
+        "days":p.days,
+        "meetingPoint":p.meetingPoint
+    }
+    
 
 async def get_booking_count_pack(id:int, db:AsyncSession):
     data = await db.execute(select(func.count(Booking.id)).where(Booking.package_id==id))

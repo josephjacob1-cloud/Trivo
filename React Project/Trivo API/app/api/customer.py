@@ -3,7 +3,7 @@ from uuid import UUID
 from app.core.OAuth import verify_token
 from app.core.config import USER_CUSTOMER, USER_AGENT
 from app.db.database import get_db
-from app.crud.customer import book_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id
+from app.crud.customer import book_package,cancel_package, block_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id, get_my_booking_by_id, unblock_package
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.schema.customer import BookingCreate, ContactUsCreate, PackageReviewCreate, PackageReviewUpdate
 from app.core.OAuth import allow_roles
@@ -49,9 +49,31 @@ async def bookPackage(booking:BookingCreate, db:AsyncSession=Depends(get_db), pa
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only customer can book packeges") 
     return await book_package(booking, db, payload)
 
+@router.patch("/cancelBooking/{id}")
+async def cancelBooking(id:UUID, db:AsyncSession=Depends(get_db), payload:dict=Depends(verify_token)):
+    if payload.get("role") != USER_CUSTOMER:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only customer can cancel packages") 
+    return await cancel_package(id, db, payload)
+
+@router.patch("/blockBooking/{id}")
+async def blockBooking(id:UUID, db:AsyncSession=Depends(get_db), payload:dict=Depends(verify_token)):
+    if payload.get("role") != USER_AGENT:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only agent can block packages") 
+    return await block_package(id, db, payload)
+
+@router.patch("/unblockBooking/{id}")
+async def unblockBooking(id:UUID, db:AsyncSession=Depends(get_db), payload:dict=Depends(verify_token)):
+    if payload.get("role") != USER_AGENT:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only agent can unblock packages") 
+    return await unblock_package(id, db, payload)
+
 @router.get("/getMyBooking")
 async def get_Booking(db:AsyncSession=Depends(get_db), payload:dict=Depends(verify_token)):
     return await get_my_booking(db, payload)
+
+@router.get("/getMyBookingById/{id}")
+async def get_BookingById(id:UUID, db:AsyncSession=Depends(get_db), payload:dict=Depends(verify_token)):
+    return await get_my_booking_by_id(id, db, payload)
 
 @router.post("/contactUs")
 async def contactUs(contact:ContactUsCreate, db:AsyncSession=Depends(get_db)):
