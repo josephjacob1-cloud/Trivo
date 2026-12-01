@@ -236,7 +236,7 @@ export default function Booking() {
                                         type="submit"
                                         className="btn btn-info text-white fw-bold"                                       
                                     >
-                                        Confirm
+                                        Continue to Payment
                                     </button>
 
                                 </div>
