@@ -88,7 +88,7 @@ export default function PackageView() {
                                 {/* <i className="bi bi-star"></i> */}
                                 <StarRating rating={pack.rating}></StarRating>
                                 <span className="textHeadWhite" >
-                                    <span className="mx-2">{pack.rating}</span>
+                                    <span className="mx-2">{Number(pack.rating).toFixed(1)}</span>
                                     <span>|</span>
                                     <span className="mx-2 me-5">{pack.rating.totalReviews} Reviews</span>
 

@@ -17,6 +17,7 @@ import ConsultantReports from './components/Consultant/ConsultantReports'
 import ConsultantAssign from './components/Consultant/ConsultantAssign'
 import ConsultantRegistration from './components/Consultant/ConsultantRegistration'
 import MyTours from './components/myBooking/MyTours'
+import MyBookingDetails from './components/myBooking/BookingDetails'
 import MyEnquiry from './components/myBooking/MyEnquiry'
 import MySupport from './components/myBooking/MySupport'
 import MyApprovals from './components/myBooking/MyApprovals'
@@ -121,13 +122,14 @@ function App() {
             <Route element={<ProtectedRoute allowedRoles={["agent", "customer", "consultant"]} />}>
               <Route path="packages/view/:id" element={<PackageView />} />
               <Route path="profile" element={<Profile />} />
+              <Route path="myBooking/view/:id" element={<MyBookingDetails />}></Route>
             </Route>
 
 
             <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
               <Route path="customer" element={<Outlet />}>
                 {/* <Route path="/customer/packages" element={<Packages />} /> */}
-                <Route path="booking/:id" element={<Booking />}></Route>
+                <Route path="booking/:id" element={<Booking />}></Route>                
               </Route>
 
 

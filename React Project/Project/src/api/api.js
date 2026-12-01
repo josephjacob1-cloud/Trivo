@@ -48,6 +48,10 @@ export const UPDATE_PACKAGE = `/packages/updatePackage`;
 
 export const BOOK_PACKAGE = `/customer/bookPackage`;
 export const GET_CUSTOMER_BOOKINGS = `/customer/getMyBooking`
+export const GET_MY_BOOKING_BY_ID = `/customer/getMyBookingById`
+export const CANCEL_BOOKING_BY_ID = `/customer/cancelBooking`
+export const BLOCK_BOOKING_BY_ID = `/customer/blockBooking`
+export const UNBLOCK_BOOKING_BY_ID = `/customer/unblockBooking`
 
 export const SUBMIT_CONTACT = `/customer/contactUs`
 

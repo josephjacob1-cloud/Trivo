@@ -49,6 +49,7 @@ export default function MyTours() {
             <th>Amount</th>
             <th>Payment</th>
             <th>Status</th>
+            <th>Details</th>
             <th>Review</th>
           </tr>
           {
@@ -89,6 +90,7 @@ function Details({ tour, id, onAddReview  }) {
       <td>{tour.total_amount}</td>
       <td>{tour.payment_status}</td>
       <td>{tour.status}</td>
+      <td><button onClick={(e) => (e.stopPropagation(), navigate("/myBooking/view/" + tour.id))}>Details</button></td>
       {role === "customer" && (
         <td onClick={(e) => e.stopPropagation()}>
           <button

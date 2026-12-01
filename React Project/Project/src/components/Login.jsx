@@ -7,7 +7,7 @@ import { loginUser } from "../utils/authUtils"
 
 export default function Login() {
     const userData = useContext(UserContext)
-    const [username, setName] = useState("jj@jj.com")
+    const [username, setName] = useState("jj@cus.com")
     const [password, setPwd] = useState("jj")
     const [serverResponse, setServerResponse] = useState("")
     const navigate = useNavigate()
