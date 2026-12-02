@@ -1,5 +1,5 @@
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy import Column, Integer, String, Numeric, ARRAY, Boolean, ForeignKey, Text
+from sqlalchemy import Column, Integer, String, Numeric, ARRAY, Boolean, ForeignKey, Text, Time, DateTime, func
 
 from app.db.database import Base
 
@@ -27,6 +27,9 @@ class Package(Base):
     maxGuests = Column(Integer, default=30)
     minimumAge = Column(Integer, default=1)
     cancellationPolicy = Column(Text, nullable=True)
+    reportingTime = Column(Time, nullable=True)
+    created_date= Column(DateTime,nullable=False, server_default=func.now())
+    modified_at = Column( DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
 
 class PackageCategories(Base):

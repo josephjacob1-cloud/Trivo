@@ -18,7 +18,7 @@ export default function PackageList() {
   }
   const editPackage = (pack) =>{
     userData.setSelectedPackage(pack);
-    navigate('/addpackage');
+    navigate('/packages/add');
   }
   const deletePackage = async (id) => {
     console.log(id)

@@ -1,24 +1,24 @@
 
 import React, { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { getPackageById } from "../../api/packageApi";
 import { bookPackage } from "../../api/customerApi";
 import { BASE_URL } from "../../api/api";
 
 
-export default function Booking() {    
+export default function Booking() {
     const { id } = useParams();
     const navigate = useNavigate();
 
     const [pack, setPack] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    
+
     const [bookingData, setBookingData] = useState({
         travel_date: "",
         number_of_adults: 1,
         number_of_children: 0,
-        id:id
+        id: id
     });
 
     // Load package details
@@ -48,7 +48,8 @@ export default function Booking() {
         }));
     };
 
-    const handleSubmit = async(e) => {
+
+    const handleSubmit = (e) => {
         e.preventDefault();
 
         const data = {
@@ -58,17 +59,14 @@ export default function Booking() {
             number_of_children: Number(bookingData.number_of_children)
         };
 
-        console.log("Booking Data:", data);
-
-        // Booking API integration will be added next.
-        try{
-            const request = await bookPackage(data);
-            console.log("Ticket Booked");
-            navigate('/customer/mybooking')
-        }catch(error){
-            console.log(error)
-        }
+        navigate("/customer/payment", {
+            state: {
+                bookingData: data,
+                packageData: pack
+            }
+        });
     };
+
 
     if (loading) {
         return <div className="container my-5">Loading package details...</div>;
@@ -85,14 +83,14 @@ export default function Booking() {
     }
 
     const image = pack.coverImage || pack.cover_image;
-    const handleBooking = async()=>{
-        try{
-            const data = await bookPackage(travel_date)
-            console.log("Ticket Booked")
-        }catch(error){
-            console.log(error)
-        }
-    }
+    // const handleBooking = async () => {
+    //     try {
+    //         const data = await bookPackage(travel_date)
+    //         console.log("Ticket Booked")
+    //     } catch (error) {
+    //         console.log(error)
+    //     }
+    // }
     return (
         <div className="container my-5">
 
@@ -234,7 +232,7 @@ export default function Booking() {
 
                                     <button
                                         type="submit"
-                                        className="btn btn-info text-white fw-bold"                                       
+                                        className="btn btn-info text-white fw-bold"
                                     >
                                         Continue to Payment
                                     </button>

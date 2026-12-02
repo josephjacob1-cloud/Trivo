@@ -1,3 +1,5 @@
+from datetime import time
+
 from pydantic import BaseModel
 from pydantic.v1 import Field
 
@@ -40,6 +42,7 @@ class PackageCreate(BaseModel):
     maxGuests: int
     minimumAge: int
     cancellationPolicy: str
+    reportingTime: time | None = None
     # coverImage:str
 
 class PackageUpdate(BaseModel):
@@ -62,7 +65,7 @@ class PackageUpdate(BaseModel):
     minimumAge: int
     cancellationPolicy: str
     coverImage:str
+    reportingTime: time | None = None
 
 class PackageCategoryCreate(BaseModel):
     name:str = ""
-

@@ -74,7 +74,7 @@ export default function AddReview({ packageId, onClose, onSuccess }) {
                     value={review}
                     onChange={(e) => setReview(e.target.value)}
                     placeholder="Share your experience..."
-                    rows="4"
+                    rows="4" cols="50"
                     required
                 />
 

@@ -86,7 +86,10 @@ async def view_package_detail_id(id:int, db:AsyncSession):
         "minimumAge":pack.minimumAge,
         "meetingPoint":pack.meetingPoint,
         "tourType":pack.tourType,
-        "status":pack.active
+        "status":pack.active,
+        "reportingTime":pack.reportingTime,
+        "created_date":pack.created_date,
+        "modified_at":pack.modified_at
     }
     # packages.append(items)  
     return items    
@@ -164,7 +167,10 @@ async def view_package_detail(db:AsyncSession, active_only:bool=True):
             "minimumAge":p.minimumAge,
             "meetingPoint":p.meetingPoint,
             "tourType":p.tourType,
-            "status":p.active
+            "status":p.active,
+            "reportingTime":p.reportingTime,
+            "created_date":p.created_date,
+            "modified_at":p.modified_at
         }
         packages.append(items)
     #     d_ids= p.destination_ids
@@ -287,7 +293,8 @@ async def get_my_booking_by_id(id:UUID, db:AsyncSession, payload:dict):
         "discount":b.discount ,
         "coverImage":p.coverImage,
         "days":p.days,
-        "meetingPoint":p.meetingPoint
+        "meetingPoint":p.meetingPoint,
+        "reportingTime":p.reportingTime
     }
     
 

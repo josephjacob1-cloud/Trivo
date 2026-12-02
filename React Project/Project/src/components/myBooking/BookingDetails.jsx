@@ -6,6 +6,7 @@ import { getMyBookingById } from "../../api/customerApi";
 import '../../css/bookingDetails.css';
 import { BASE_URL } from "../../api/api";
 import { cancelBooking, blockBooking, unblockBooking } from "../../api/customerApi";
+import AddReview from "../package/AddReview";
 
 const BookingDetails = () => {
     const { id } = useParams();
@@ -14,6 +15,7 @@ const BookingDetails = () => {
     const [loading, setLoading] = useState(true);
     const [cancelling, setCancelling] = useState(false);
     const role = localStorage.getItem("role");
+    const [reviewPackageId, setReviewPackageId] = useState(null);
     useEffect(() => {
         const loadBooking = async () => {
             try {
@@ -164,7 +166,8 @@ const BookingDetails = () => {
             head: [["Customer Information", "Package Information"]],
             body: [[
                 `Customer: ${booking.userName || "-"}\nBooking ID: ${booking.id}`,
-                `Package: ${booking.package_name || "-"}\nDuration: ${booking.days || "-"} Days\nMeeting Point: ${booking.meetingPoint || "-"}`
+                `Package: ${booking.package_name || "-"}\nDuration: ${booking.days || "-"} Days\nMeeting Point: ${booking.meetingPoint || "-"} \nReporting Time: ${booking.reportingTime || "-"}`
+                
             ]],
             theme: "grid",
             headStyles: {
@@ -256,6 +259,7 @@ const BookingDetails = () => {
                         <h3>{booking.package_name}</h3>
                         <p>{booking.days} Days</p>
                         <p>Meeting Point: {booking.meetingPoint || "-"}</p>
+                        <p>Reporting Time: {booking.reportingTime || "-"}</p>
                     </div>
                 </div>
 
@@ -300,9 +304,12 @@ const BookingDetails = () => {
                         </p>
                     </div>
                 </div>
+                <div className="d-flex justify-content-between align-items-center">
+                    {(role === "customer" && booking.status?.toLowerCase() !== "cancelled")&& (
+                        <button className="btn btn-info text-white " onClick={() => setReviewPackageId(booking.package_id)}>Add Review</button>
+                    )}
+                    
 
-
-                <div className="booking-actions">
 
                     {/* Customer actions */}
                     {role === "customer" && (
@@ -353,11 +360,29 @@ const BookingDetails = () => {
                             </span>
                         ) : null
                     )}
+                </div>
+            </div>
+            {reviewPackageId !== null && (
+                <div className="d-flex justify-content-between align-items-center">
+                    <AddReview
+                        packageId={reviewPackageId}
+                        onClose={() => setReviewPackageId(null)}
+                    // onSuccess={loadBooking}
+                    />
+                </div>
+            )}
 
+             <div className="d-flex justify-content-between align-items-center">
+                <div className="booking-actions">
+                    
+                          <span onClick={(e)=> navigate(-1)} style={{cursor:'pointer'}}> <i class="bi bi-box-arrow-left me-2"></i>Back to Bookings</span>
+                     </div>
+                   
+          
                 </div>
 
 
-            </div>
+            {/* </div> */}
         </div>
     );
 };

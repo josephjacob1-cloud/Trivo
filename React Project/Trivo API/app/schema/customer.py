@@ -6,7 +6,9 @@ class BookingCreate(BaseModel):
   package_id:int
   travel_date:date
   number_of_adults:int
-  number_of_children:int    
+  number_of_children:int   
+  payment_status:str 
+  status:str
 
 class ContactUsCreate(BaseModel):
   name:str

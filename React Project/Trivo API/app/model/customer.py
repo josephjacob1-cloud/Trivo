@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from uuid import uuid4, UUID
-from sqlalchemy import UUID, Column, String, ForeignKey, Date, Integer, Numeric, Boolean,  DateTime
+from sqlalchemy import UUID, Column, String, ForeignKey, Date, Integer, Numeric, Boolean,  DateTime, func
 from app.db.database import Base
 
 
@@ -19,6 +19,9 @@ class Booking(Base):
   currency=Column(String, default="INR")  
   payment_status=Column(String, default="Not Paid")
   status=Column(String, default="pending")
+  booking_date= Column(DateTime,nullable=False, server_default=func.now())
+  modified_at=Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
+
 
 
 class ContactUs(Base):

@@ -24,6 +24,12 @@ if config.config_file_name is not None:
 from app.db.database import Base
 from app.model.packages import Package
 from app.model.destination import Destination
+
+from app.model.customer import Booking
+from app.model.user import User
+from app.model.customer import Review
+from app.model.customer import ContactUs
+
 target_metadata = Base.metadata
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

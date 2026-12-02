@@ -120,7 +120,8 @@ export default function PackageView() {
                                 {pack.cancellationPolicy}
                             </p>
                             <p>
-                                <button className="btn btn-primary w-100 bgTeal mb-3 fw-bold " onClick={() => navigate(`/customer/booking/${pack.id}`)}>Book Now</button>
+                                <button className="btn btn-primary w-100 bgTeal mb-3 fw-bold " onClick={() => navigate(`/customer/booking/${pack.id}`)}
+                                    disabled={role !== "customer"}>Book Now</button>
                            
                                 <button className="btn btn-white w-100 btn-outline-primary fw-bold disabled">Enquire Now</button>
                             </p>
@@ -166,6 +167,13 @@ export default function PackageView() {
                             <span>
                                 <b>Meeting Point</b><br />
                                 <span>{pack.meetingPoint}</span>
+                            </span>
+                        </div>
+                        <div className="qucickElmnts">
+                            <i class="bi bi-flag"></i>
+                            <span>
+                                <b>Reporting Time</b><br />
+                                <span>{pack.reportingTime}</span>
                             </span>
                         </div>
                         <div className="qucickElmnts">

@@ -39,6 +39,7 @@ import Profile from './components/Profile'
 import Booking from './components/customer/Booking'
 import UserManagement from './components/customer/UserManagement'
 import Users from './components/customer/Users'
+import Payment from './components/customer/Payment'
 
 
 
@@ -122,14 +123,15 @@ function App() {
             <Route element={<ProtectedRoute allowedRoles={["agent", "customer", "consultant"]} />}>
               <Route path="packages/view/:id" element={<PackageView />} />
               <Route path="profile" element={<Profile />} />
-              <Route path="myBooking/view/:id" element={<MyBookingDetails />}></Route>
+              
             </Route>
 
 
             <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
               <Route path="customer" element={<Outlet />}>
                 {/* <Route path="/customer/packages" element={<Packages />} /> */}
-                <Route path="booking/:id" element={<Booking />}></Route>                
+                <Route path="booking/:id" element={<Booking />}></Route> 
+                <Route path="/customer/payment" element={<Payment />}/>               
               </Route>
 
 
@@ -139,6 +141,7 @@ function App() {
                 <Route path="enquiry" element={<MyEnquiry />} />
                 <Route path="support" element={<MySupport />} />
                 <Route path="approvals" element={<MyApprovals />} />
+                <Route path="view/:id" element={<MyBookingDetails />}></Route>
               </Route>
 
               {/* Customer profile */}
@@ -164,6 +167,7 @@ function App() {
                 <Route path="enquiry" element={<MyEnquiry />} />
                 <Route path="support" element={<MySupport />} />
                 <Route path="approvals" element={<MyApprovals />} />
+                <Route path="view/:id" element={<MyBookingDetails />}></Route>
               </Route>
 
               {/* Package Management */}

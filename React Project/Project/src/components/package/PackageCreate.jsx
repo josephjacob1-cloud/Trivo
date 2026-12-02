@@ -25,6 +25,7 @@ export default function PackageCreate() {
   const [inclusions, setInclusions] = useState(["Breakfast", "Hotel accommodation"]);
   const [exclusions, setExclusions] = useState(["Travel Insurance", "Airfare", "Personal expenses"]);
   const [hotel, setHotel] = useState([]);
+  const [reportingTime, setReportingTime] = useState(null);
   const [transport, setTransport] = useState([
     {
       drop: true,
@@ -125,6 +126,7 @@ export default function PackageCreate() {
     formData.append("itinerary", JSON.stringify(itinerary));
     formData.append("hotel", JSON.stringify(hotel));
     formData.append("transport", JSON.stringify(transport));
+    formData.append("reportingTime", reportingTime || "");
     formData.append("meetingPoint", meetingPoint);
     formData.append("tourType", tourType);
     formData.append("maxGuests", maxGuests);
@@ -149,7 +151,7 @@ export default function PackageCreate() {
       window.alert(
         `Package ${mode === 'edit' ? 'updated' : 'added'} successfully`
       );
-      navigate('/packages/addpackage/packagelist');
+      navigate('/packages/add/packagelist');
     } catch (error) {
       console.log(error)
     }
@@ -211,6 +213,10 @@ export default function PackageCreate() {
       return false;
     }
 
+    if (!reportingTime) {
+      alert("Please set reporting time");
+      return false;
+    }
     if (!meetingPoint.trim()) {
       alert("Please enter meeting point");
       return false;
@@ -270,6 +276,7 @@ export default function PackageCreate() {
     setTransport(pack.transport || []);
     setLanguages(pack.languages || []);
 
+    setReportingTime(pack.reportingTime || "");
     setMeetingPoint(pack.meetingPoint || "");
     setTourType(pack.tourType || "Friends & Family");
     setMaxGuests(pack.maxGuests || 30);
@@ -468,6 +475,17 @@ export default function PackageCreate() {
           <div className='mb-2 '>
             <label htmlFor="">Description:</label><br />
             <textarea name="" id="" placeholder='Description' style={{ width: "100%" }} value={description} onChange={(e) => setDescription(e.target.value)}></textarea>
+          </div>
+          <div className='mb-2 '>
+            <label className="form-label">
+              Reporting Time
+            </label>
+            <input
+              type="time"
+              value={reportingTime}
+              onChange={(e) => setReportingTime(e.target.value)}
+            />
+
           </div>
           <div className='mb-2 '>
             <label className="form-label">

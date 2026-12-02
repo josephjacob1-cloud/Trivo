@@ -1,3 +1,4 @@
+from datetime import time
 from pathlib import Path
 # import shutil
 from uuid import uuid4
@@ -144,6 +145,7 @@ async def addPackages(
     maxGuests: int = Form(...),
     minimumAge: int = Form(...),
     cancellationPolicy: str = Form(...),
+    reportingTime: time | None = Form(None),
     db: AsyncSession = Depends(get_db),
     current_user: dict = Depends(allow_roles("agent", "consultant"))
 ):
@@ -194,7 +196,8 @@ async def addPackages(
         tourType=tourType,
         maxGuests=maxGuests,
         minimumAge=minimumAge,
-        cancellationPolicy=cancellationPolicy
+        cancellationPolicy=cancellationPolicy,
+        reportingTime=reportingTime
     )
     
     cover = imageUpload(image, UPLOAD_DIR_PACKAGE_COVER)
@@ -238,6 +241,7 @@ async def updatePackage(
     minimumAge: int | None = Form(None),
     cancellationPolicy: str | None = Form(None),
     image: UploadFile | None = File(None),
+    reportingTime: time | None = Form(None),
     db: AsyncSession = Depends(get_db),
     current_user: dict = Depends(allow_roles("agent", "consultant"))
 ):
@@ -256,7 +260,8 @@ async def updatePackage(
             "tourType": tourType,
             "maxGuests": maxGuests,
             "minimumAge": minimumAge,
-            "cancellationPolicy": cancellationPolicy
+            "cancellationPolicy": cancellationPolicy,
+            "reportingTime": reportingTime
         }
 
         for key, value in simple_fields.items():
