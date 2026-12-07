@@ -1,9 +1,11 @@
-export default function PackageViewReviews({ reviews, rating, totalReviews }) {
+// import {deletePackageReviewId} from " ../../api/packageApi";
+export default function PackageViewReviews({ reviews, rating, totalReviews, edit = null, deleteReview }) {
 
+    
     return (
         <div className="mt-5 mb-5">
 
-            <h4 className="fw-bold mb-4">Customer Reviews</h4>
+            <h4 className="fw-bold mb-4">{edit ? "Your" : "Customer"} Reviews</h4>
 
             {reviews && reviews.length > 0 ? (
                 <>
@@ -39,11 +41,25 @@ export default function PackageViewReviews({ reviews, rating, totalReviews }) {
                                         {item.review || "No written comment"}
                                     </p>
 
-                                    <small className="text-secondary">
-                                        {item.created_at
-                                            ? new Date(item.created_at).toLocaleDateString()
-                                            : ""}
-                                    </small>
+
+                                    <div className="d-flex justify-content-between align-items-center">
+
+                                        <small className="text-secondary">
+                                            {item.created_at
+                                                ? new Date(item.created_at).toLocaleDateString()
+                                                : ""}
+                                        </small>
+                                        <span className="" style={{display: edit ? "block" : "none"}}>
+                                            <span title='Edit' onClick={(e) => {
+                                                edit(item);
+                                            }}>
+                                                <i className="bi bi-pencil-square text-info m-2"></i>
+                                            </span>
+                                            <span title='Delete'  onClick={(e)=>deleteReview(item.id)}><i className="bi bi-trash3-fill text-danger"></i></span>
+                                        </span>
+
+                                    </div>
+
 
                                 </div>
                             </div>

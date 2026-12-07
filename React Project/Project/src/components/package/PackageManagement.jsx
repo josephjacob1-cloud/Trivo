@@ -13,6 +13,7 @@ export default function PackageManagement() {
 
                     <NavLink to={''} end><span>Create Package</span></NavLink>
                     <NavLink to={'packagelist'} ><span>Package List</span></NavLink>
+                    <NavLink to={'packagereviews'} ><span>Reviews</span></NavLink>
                     <NavLink to={'packageapprovals'} replace="true"><span>Approvals</span></NavLink>
 
 

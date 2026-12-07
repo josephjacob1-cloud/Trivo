@@ -1,8 +1,8 @@
 
-import React, { useState } from "react";
-import { addPackageReview } from "../../api/packageApi";
+import React, { useEffect, useState } from "react";
+import { addPackageReview, updatePackageReview } from "../../api/packageApi";
 
-export default function AddReview({ packageId, onClose, onSuccess }) {
+export default function AddReview({ packageId, onClose, onSuccess, data }) {
     const [rating, setRating] = useState(0);
     const [review, setReview] = useState("");
     const [loading, setLoading] = useState(false);
@@ -32,7 +32,11 @@ export default function AddReview({ packageId, onClose, onSuccess }) {
         try {
             setLoading(true);
             console.log(JSON.stringify(reviewData))
-            await addPackageReview(reviewData);
+            if (data) {
+                await updatePackageReview(data.id, reviewData);
+            } else {
+                await addPackageReview(reviewData);
+            }
 
             alert("Review submitted successfully");
             onSuccess?.();
@@ -44,10 +48,18 @@ export default function AddReview({ packageId, onClose, onSuccess }) {
             setLoading(false);
         }
     };
-
+    useEffect(() => {
+        if (data) {
+            setRating(data.rating || 0);
+            setReview(data.review || "");
+        } else {
+            setRating(0);
+            setReview("");
+        }
+    }, [data]);
     return (
         <div className="review-form">
-            <h3>Write a Review</h3>
+            <h3>{data ? "Edit" : "Write"} a Review</h3>
 
             <form onSubmit={handleSubmit}>
                 <p>Your Rating</p>

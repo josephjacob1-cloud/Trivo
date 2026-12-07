@@ -40,6 +40,7 @@ import Booking from './components/customer/Booking'
 import UserManagement from './components/customer/UserManagement'
 import Users from './components/customer/Users'
 import Payment from './components/customer/Payment'
+import PackageReviewList from './components/package/PackageReviewList'
 
 
 
@@ -174,6 +175,7 @@ function App() {
               <Route path="/packages/add" element={<PackageManagement />}>
                 <Route index element={<PackageCreate />} />
                 <Route path="packagelist" element={<PackageList />} />
+                <Route path="packagereviews" element={<PackageReviewList />} />
                 <Route path="packageapprovals" element={<PackageApprovals />} />
               </Route>
 

@@ -29,8 +29,14 @@ export const GET_PACKAGE_BY_ID=`/customer/viewCustomerPackagesDetailById`;
 
 export const ADD_REVIEW = `/customer/addReview`
 
+export const GET_ALL_PACKAGES_REVIEWS=`/customer/allReviews`
 export const GET_PACKAGE_REVIEW_BY_ID = `/customer/getReviewByPackageID`
+export const GET_PACKAGE_REVIEW_BY_USER_ID = `/customer/getReviewByPackageAndUserID`
+export const DELETE_REVIEW_BY_ID = `/customer/deleteReview`
+export const UPDATE_REVIEW = `/customer/updateReview`
 
+export const ACTIVATE_REVIEW = `/customer/activateReview`
+export const DEACTIVATE_REVIEW = `/customer/deactivateReview`
 
 
 

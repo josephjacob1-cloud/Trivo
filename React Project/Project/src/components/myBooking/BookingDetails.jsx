@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { getMyBookingById } from "../../api/customerApi";
-import { getPackageReview } from "../../api/packageApi";
+import { getPackageReviewByUserId, deletePackageReviewId } from "../../api/packageApi";
 import '../../css/bookingDetails.css';
 import { BASE_URL } from "../../api/api";
 import { cancelBooking, blockBooking, unblockBooking } from "../../api/customerApi";
@@ -21,41 +21,69 @@ const BookingDetails = () => {
     const [cancelling, setCancelling] = useState(false);
     const role = localStorage.getItem("role");
     const [reviewPackageId, setReviewPackageId] = useState(null);
+    const [dataToEdit, setDataToEdit] = useState(null);
+    const [myReviews, setMyReviews] = useState(false);
+    const editReview = (data) => {
+        // Implement the logic to edit the review with the given reviewId
+        console.log("Edit review with ID:", data);
+        setDataToEdit(data);
+        setReviewPackageId(data.package_id);
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    }
+    const deleteReview = async (reviewId) => {
+        try {
+            const confirmDelete = window.confirm(
+                'Are you sure you want to delete this review?'
+            );
+            if (confirmDelete) {
+                setReviewPackageId(null)
+                const data = await deletePackageReviewId(reviewId);
+                console.log("Deleted the review", data)
+                loadReviews()
+            }
+        } catch (error) {
+            console.error('Error deleting review:', error);
+        }
+    };
+    const loadReviews = async () => {
+        try {
+            const data = await getPackageReviewByUserId(booking.package_id, localStorage.getItem("userID"));
+            setReviews(data);
+            let rate = 0;
+            for (let i = 0; i < data.length; i++) {
+                rate += data[i].rating;
+            }
+            const averageRating = data.length > 0 ? rate / data.length : 0;
+            setRating(averageRating);
+            setTotalReviews(data.length);
+
+        } catch (error) {
+            console.error("Error loading reviews:", error);
+        }
+    };
+
     useEffect(() => {
         const loadBooking = async () => {
             try {
                 const data = await getMyBookingById(id);
                 setBooking(data);
-                loadReviews(data.package_id); // Load reviews for the package associated with the booking
+                // loadReviews(); 
             } catch (error) {
                 console.error("Error loading booking:", error);
             } finally {
                 setLoading(false);
             }
         };
-        const loadReviews = async (packageId) => {
-            try {
-                console.log("Booking package ID:", booking?.package_id, packageId);
-                const data = await getPackageReview(packageId);
-                setReviews(data || []);
-                setRating(data?.rating || 0);
-                setTotalReviews(data?.length || 0);
-                const activeReviews = reviews.filter((r) => r.active);
-
-                const averageRating = activeReviews.length > 0
-                    ? (activeReviews.reduce((sum, r) => sum + r.rating, 0) / activeReviews.length).toFixed(1)
-                    : "0.0";
-
-                    console.log("Average Rating:", averageRating, rating, totalReviews);
-
-            } catch (error) {
-                console.error("Error loading reviews:", error);
-            }
-        };
 
         loadBooking();
 
-    }, [id]);
+    }, []);
+    useEffect(() => {
+        if (booking) {
+            loadReviews();
+        }
+    }, [booking]);
+
     const handleCancelBooking = async () => {
 
         const confirmCancel = window.confirm(
@@ -332,8 +360,14 @@ const BookingDetails = () => {
                 </div>
                 <div className="d-flex justify-content-between align-items-center">
                     {(role === "customer" && booking.status?.toLowerCase() !== "cancelled") && (
-                        <span><button className="btn btn-info text-white " onClick={() => setReviewPackageId(booking.package_id)}>Add Review</button>
-                            <button className="btn btn-info text-white m-3" onClick={() => setReviewPackageId(booking.package_id)}>My Reviews</button></span>
+                        <span><button className="btn btn-info text-white " onClick={() => {
+                            setDataToEdit(null)
+                            setReviewPackageId(booking.package_id),
+                                window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+                        }}>Add Review</button>
+                            <button className="btn btn-info text-white m-3" onClick={() => {
+                                setMyReviews(!myReviews)
+                            }}>My Reviews</button></span>
                     )}
 
 
@@ -389,19 +423,31 @@ const BookingDetails = () => {
                     )}
                 </div>
             </div>
-
-            <PackageViewReviews
+            {myReviews && <PackageViewReviews
                 reviews={reviews}
-                rating={4}
-                totalReviews={1520}
-            />
+                rating={rating}
+                totalReviews={totalReviews}
+                edit={editReview}
+                deleteReview={deleteReview}
+            />}
+            {/* <PackageViewReviews
+                reviews={reviews}
+                rating={rating}
+                totalReviews={totalReviews}
+                edit={editReview}
+                deleteReview={deleteReview}
+            /> */}
 
             {reviewPackageId !== null && (
                 <div className="d-flex justify-content-between align-items-center">
                     <AddReview
                         packageId={reviewPackageId}
-                        onClose={() => setReviewPackageId(null)}
-                    // onSuccess={loadBooking}
+                        onClose={() => {
+                            setReviewPackageId(null);
+                            setDataToEdit(null);
+                        }}
+                        onSuccess={loadReviews}
+                        data={dataToEdit}
                     />
                 </div>
             )}

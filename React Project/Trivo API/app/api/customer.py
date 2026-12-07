@@ -3,11 +3,12 @@ from uuid import UUID
 from app.core.OAuth import verify_token
 from app.core.config import USER_CUSTOMER, USER_AGENT
 from app.db.database import get_db
-from app.crud.customer import book_package,cancel_package, block_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id, get_my_booking_by_id, unblock_package
+from app.crud.customer import book_package,cancel_package, block_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id, get_my_booking_by_id, unblock_package, get_review_package_and_user_id, activate_review, deactivate_review,  get_latest_heighest_reviews
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.schema.customer import BookingCreate, ContactUsCreate, PackageReviewCreate, PackageReviewUpdate
 from app.core.OAuth import allow_roles
 from app.crud.customer import view_package_detail
+from app.db.database import get_db
 
 router = APIRouter()
 
@@ -91,10 +92,26 @@ async def getAllReviews(db:AsyncSession=Depends(get_db)):
 async def getReviewByPackageID(id:int, db:AsyncSession=Depends(get_db)):
     return await get_review_package_id(id, db)
 
-@router.put("/updateReview/")
+@router.get("/getReviewByPackageAndUserID/{packageid}/{userid}")
+async def getReviewByPackageAndUserID(packageid:int, userid:UUID, db:AsyncSession=Depends(get_db)):
+    return await get_review_package_and_user_id(packageid, userid, db)
+
+@router.put("/updateReview/{id}")
 async def updateReview(id:UUID,review:PackageReviewUpdate, db:AsyncSession=Depends(get_db)):
     return await update_review(id, review, db)
 
-@router.patch("/deleteReview/")
+@router.delete("/deleteReview/{id}")
 async def deleteReview(id:UUID, db:AsyncSession=Depends(get_db)):
     return await delete_review(id, db)
+
+@router.patch("/activateReview/{id}")
+async def activateReview(id:UUID, db:AsyncSession=Depends(get_db)):
+     return await activate_review(id, db)
+
+@router.patch("/deactivateReview/{id}")
+async def deactivateReview(id:UUID, db:AsyncSession=Depends(get_db)):
+     return await deactivate_review(id, db)
+
+# @router.get("/latestHeighestReviews")
+# async def latestHeighestReviews(db:AsyncSession):
+#      return await get_latest_heighest_reviews(db)

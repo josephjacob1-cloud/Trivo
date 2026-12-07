@@ -2,13 +2,14 @@ import math
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select
+from sqlalchemy import desc, func, select
 from app.crud.destination import get_destinations_by_ID, view_destination_images
 from app.model.packages import Package
 from app.model.user import User
 from app.schema.customer import BookingCreate, ContactUsCreate, PackageReviewCreate, PackageReviewUpdate
 from app.model.customer import Booking, ContactUs, Review
 from fastapi import  HTTPException, status
+
 
 async def view_customer_package(db:AsyncSession):
     data= await db.execute(select(Package).where(Package.active == True))
@@ -319,11 +320,32 @@ async def add_review(review:PackageReviewCreate, db:AsyncSession):
     return new_review
 
 async def get_all_review(db:AsyncSession):
-    data = await db.execute(select(Review))
-    return data.scalars().all()    
+    # data = await db.execute(select(Review))
+    # return data.scalars().all()    
+    data = await db.execute(select(Review, User).join(User, Review.user_id==User.id))
+    reviews = data.all() 
+    result = []
+    for r,u in reviews:
+        item = {
+            "id": r.id,
+            "user_id": u.id,
+            "user_name": u.name,
+            "package_id": r.package_id,
+            "rating": r.rating,
+            "review": r.review,
+            "active": r.active,
+            "created_at": r.created_at
+        }
+        result.append(item)
+    return result
 
 async def get_review_package_id(id:int, db:AsyncSession):
     data = await db.execute(select(Review).where(Review.package_id==id))
+    reviews = data.scalars().all()
+    return reviews  
+
+async def get_review_package_and_user_id(package_id:int, user_id:UUID, db:AsyncSession):
+    data = await db.execute(select(Review).where(Review.package_id==package_id, Review.user_id==user_id))
     reviews = data.scalars().all()
     return reviews  
 
@@ -343,7 +365,42 @@ async def delete_review(id:UUID, db:AsyncSession):
     review = data.scalar_one_or_none()
     if not review:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Package review not found") 
+    # review.active = False
+    await db.delete(review)
+    await db.commit()
+    # await db.refresh(review)
+    return "removed"
+
+async def activate_review(id:UUID, db:AsyncSession):
+    data = await db.execute(select(Review).where(Review.id==id))
+    review = data.scalar_one_or_none()
+    if not review:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Package review not found") 
+    review.active = True
+    await db.commit()
+    await db.refresh(review)
+    return review
+
+async def deactivate_review(id:UUID, db:AsyncSession):
+    data = await db.execute(select(Review).where(Review.id==id))
+    review = data.scalar_one_or_none()
+    if not review:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Package review not found") 
     review.active = False
     await db.commit()
     await db.refresh(review)
-    return "removed"
+    return review
+
+async def get_latest_heighest_reviews(db:AsyncSession):
+    # data = await db.execute(select(Review).where(
+    #     Review.active == True
+    #     )
+    # .order_by(
+    #     desc(Review.rating), 
+    #     desc(Review.created_at)
+    # ).
+    # limit(4)
+    # )
+    # reviews = data.scalars().all()
+    # return reviews
+    return false
