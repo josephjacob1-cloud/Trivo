@@ -7,6 +7,7 @@ import Itinerary from "./Itinerary";
 import { useNavigate, useParams } from "react-router-dom";
 import { BASE_URL } from "../../api/api";
 import { getPackageById } from "../../api/packageApi";
+import PackageViewReviews from "./PackageReviews";
 
 export default function PackageView() {
     const { id } = useParams();
@@ -17,7 +18,7 @@ export default function PackageView() {
     // const pack = useContext(UserContext).selectedPackage;
     // const IMG_PATH = "http://127.0.0.1:8000/";
     const navigate = useNavigate()
-     const role = localStorage.getItem("role");
+    const role = localStorage.getItem("role");
     const loadPackage = async (packageId) => {
         try {
             console.log("Fetching package:", packageId);
@@ -121,7 +122,7 @@ export default function PackageView() {
                             </p>
                             <p>
                                 <button className="btn btn-primary w-100 bgTeal mb-3 fw-bold " onClick={() => navigate(`/customer/booking/${pack.id}`)}>Book Now</button>
-                           
+
                                 <button className="btn btn-white w-100 btn-outline-primary fw-bold disabled">Enquire Now</button>
                             </p>
 
@@ -168,7 +169,7 @@ export default function PackageView() {
                                 <span>{pack.meetingPoint}</span>
                             </span>
                         </div>
-                         <div className="qucickElmnts">
+                        <div className="qucickElmnts">
                             <i class="bi bi-flag"></i>
                             <span>
                                 <b>Reporting Time</b><br />
@@ -219,6 +220,13 @@ export default function PackageView() {
             </div>
             <div>
                 <Itinerary itinerary={pack.itinerary} inclusions={pack.inclusions} exclusions={pack.exclusions} ></Itinerary>
+            </div>
+            <div className="container mt-4">
+                <PackageViewReviews
+                    reviews={pack.review}
+                    rating={pack.rating}
+                    totalReviews={pack.totalReviews}
+                />
             </div>
 
         </div>

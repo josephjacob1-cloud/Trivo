@@ -24,6 +24,7 @@ async def view_package_detail_id(id:int, db:AsyncSession):
         )
         # for p in packs:
     review = await get_review_package_id(pack.id, db)
+    review = [r for r in review if r.active]
     review_data = []
     rating_sum = 0
     for r in review:

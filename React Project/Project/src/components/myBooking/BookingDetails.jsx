@@ -3,15 +3,20 @@ import { useNavigate, useParams } from "react-router-dom";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { getMyBookingById } from "../../api/customerApi";
+import { getPackageReview } from "../../api/packageApi";
 import '../../css/bookingDetails.css';
 import { BASE_URL } from "../../api/api";
 import { cancelBooking, blockBooking, unblockBooking } from "../../api/customerApi";
 import AddReview from "../package/AddReview";
+import PackageViewReviews from "../package/PackageReviews";
 
 const BookingDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate()
     const [booking, setBooking] = useState(null);
+    const [reviews, setReviews] = useState([]);
+    const [rating, setRating] = useState(0);
+    const [totalReviews, setTotalReviews] = useState(0);
     const [loading, setLoading] = useState(true);
     const [cancelling, setCancelling] = useState(false);
     const role = localStorage.getItem("role");
@@ -21,14 +26,35 @@ const BookingDetails = () => {
             try {
                 const data = await getMyBookingById(id);
                 setBooking(data);
+                loadReviews(data.package_id); // Load reviews for the package associated with the booking
             } catch (error) {
                 console.error("Error loading booking:", error);
             } finally {
                 setLoading(false);
             }
         };
+        const loadReviews = async (packageId) => {
+            try {
+                console.log("Booking package ID:", booking?.package_id, packageId);
+                const data = await getPackageReview(packageId);
+                setReviews(data || []);
+                setRating(data?.rating || 0);
+                setTotalReviews(data?.length || 0);
+                const activeReviews = reviews.filter((r) => r.active);
+
+                const averageRating = activeReviews.length > 0
+                    ? (activeReviews.reduce((sum, r) => sum + r.rating, 0) / activeReviews.length).toFixed(1)
+                    : "0.0";
+
+                    console.log("Average Rating:", averageRating, rating, totalReviews);
+
+            } catch (error) {
+                console.error("Error loading reviews:", error);
+            }
+        };
 
         loadBooking();
+
     }, [id]);
     const handleCancelBooking = async () => {
 
@@ -167,7 +193,7 @@ const BookingDetails = () => {
             body: [[
                 `Customer: ${booking.userName || "-"}\nBooking ID: ${booking.id}`,
                 `Package: ${booking.package_name || "-"}\nDuration: ${booking.days || "-"} Days\nMeeting Point: ${booking.meetingPoint || "-"} \nReporting Time: ${booking.reportingTime || "-"}`
-                
+
             ]],
             theme: "grid",
             headStyles: {
@@ -305,10 +331,11 @@ const BookingDetails = () => {
                     </div>
                 </div>
                 <div className="d-flex justify-content-between align-items-center">
-                    {(role === "customer" && booking.status?.toLowerCase() !== "cancelled")&& (
-                        <button className="btn btn-info text-white " onClick={() => setReviewPackageId(booking.package_id)}>Add Review</button>
+                    {(role === "customer" && booking.status?.toLowerCase() !== "cancelled") && (
+                        <span><button className="btn btn-info text-white " onClick={() => setReviewPackageId(booking.package_id)}>Add Review</button>
+                            <button className="btn btn-info text-white m-3" onClick={() => setReviewPackageId(booking.package_id)}>My Reviews</button></span>
                     )}
-                    
+
 
 
                     {/* Customer actions */}
@@ -362,6 +389,13 @@ const BookingDetails = () => {
                     )}
                 </div>
             </div>
+
+            <PackageViewReviews
+                reviews={reviews}
+                rating={4}
+                totalReviews={1520}
+            />
+
             {reviewPackageId !== null && (
                 <div className="d-flex justify-content-between align-items-center">
                     <AddReview
@@ -372,14 +406,14 @@ const BookingDetails = () => {
                 </div>
             )}
 
-             <div className="d-flex justify-content-between align-items-center">
+            <div className="d-flex justify-content-between align-items-center">
                 <div className="booking-actions">
-                    
-                          <span onClick={(e)=> navigate(-1)} style={{cursor:'pointer'}}> <i class="bi bi-box-arrow-left me-2"></i>Back to Bookings</span>
-                     </div>
-                   
-          
+
+                    <span onClick={(e) => navigate(-1)} style={{ cursor: 'pointer' }}> <i class="bi bi-box-arrow-left me-2"></i>Back to Bookings</span>
                 </div>
+
+
+            </div>
 
 
             {/* </div> */}

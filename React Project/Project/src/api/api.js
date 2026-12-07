@@ -29,6 +29,8 @@ export const GET_PACKAGE_BY_ID=`/customer/viewCustomerPackagesDetailById`;
 
 export const ADD_REVIEW = `/customer/addReview`
 
+export const GET_PACKAGE_REVIEW_BY_ID = `/customer/getReviewByPackageID`
+
 
 
 
