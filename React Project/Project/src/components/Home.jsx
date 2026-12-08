@@ -9,9 +9,29 @@ import Taj from '../assets/places/taj-mahal.jpg'
 import Opera from '../assets/places/sydney-opera-house-harbour-bridge.jpg'
 import Everest from '../assets/places/mount-everest.jpg'
 import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { getLatestPackagesAndReviews } from '../api/packageApi'
 
 export default function Home() {
     const navigate = useNavigate()
+    const [packages, setPackages] = useState([])
+    const [reviews, setReviews] = useState([])
+    const loadPackagesandReviews = async () => {
+        try {
+            const data = await getLatestPackagesAndReviews()
+            const review = data.reviews
+            const packs = data.packages
+            setPackages(packs)
+            setReviews(review)
+            console.log(JSON.stringify(packages), JSON.stringify(reviews))
+        } catch (error) {
+            console.log(error)
+        }
+
+    }
+    useEffect(() => {
+        loadPackagesandReviews()
+    }, [])
     return (<>
         <div>
             <div id="simpleSlider" className="carousel slide" data-bs-ride="carousel">
@@ -61,37 +81,53 @@ export default function Home() {
             </div>
             <div className='container '>
                 <div className='row'>
-                    <div className="col-sm-3 placeCard" style={{cursor:'pointer'}} onClick={(e)=>navigate("/packages/view/1")}>
+                    <div className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate("/packages/view/1")}>
                         <img src={Effel} alt="Effel" className='placeImg' />
                         <div className="placeCardText">
                             <p className='pTitleTxt'>Effect Tower</p>
                             <p className='pLocTxr'>Paris</p>
                         </div>
                     </div>
-                    <div className="col-sm-3 placeCard" style={{cursor:'pointer'}} onClick={(e)=>navigate("/packages/view/5")}>
+                    <div className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate("/packages/view/5")}>
                         <img src={Burj} alt="Burj" className='placeImg' />
                         <div className="placeCardText">
                             <p className='pTitleTxt'>Burj Khalifa</p>
                             <p className='pLocTxr'>UAE</p>
                         </div>
                     </div>
-                    <div className="col-sm-3 placeCard" style={{cursor:'pointer'}} onClick={(e)=>navigate("/packages/view/5")}>
+                    <div className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate("/packages/view/5")}>
                         <img src={Taj} alt="Taj" className='placeImg' />
                         <div className="placeCardText">
                             <p className='pTitleTxt'>Taj Mahal</p>
                             <p className='pLocTxr'>New Delhi</p>
                         </div>
                     </div>
-                    <div className="col-sm-3 placeCard" style={{cursor:'pointer'}} onClick={(e)=>navigate("/packages")}>
+                    <div className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate("/packages")}>
                         <img src={Opera} alt="Opera" className='placeImg' />
                         <div className="placeCardText">
-                            <p className='fs-5 text-white shadow  bgTeal p-2' style={{opacity:'0.7', borderRadius:'10px',margin:'0 0 50px 60px'}}>Explore More</p>
-                            
+                            <p className='fs-5 text-white shadow  bgTeal p-2' style={{ opacity: '0.7', borderRadius: '10px', margin: '0 0 50px 60px' }}>Explore More</p>
+
                         </div>
                     </div>
                 </div>
 
                 <p className="h5 reviewHead">Review Highlights</p>
+                <div className='row'>
+                    {
+                        reviews.map((r)=>(
+                            <div className="col-sm-3 reviewCard p-3 " key={r}>
+                                <p className='h6 fw-bold'>{r.packageName}</p>
+                                <p className=''>{r.review}</p>
+                                 <div className='color-red reviewStar'>
+                                     <span className="text-warning">
+                                            {"★".repeat(r.rating)}
+                                            {"☆".repeat(5 - r.rating)}
+                                        </span>
+                                 </div>
+                                </div>
+                        ))
+                    }
+                </div>
                 <div className='row'>
                     <div className="col-sm-3 reviewCard p-3 ">
                         <p className='h6 fw-bold'>“Free tour of Malaysia”</p>

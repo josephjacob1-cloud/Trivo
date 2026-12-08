@@ -3,7 +3,7 @@ from uuid import UUID
 from app.core.OAuth import verify_token
 from app.core.config import USER_CUSTOMER, USER_AGENT
 from app.db.database import get_db
-from app.crud.customer import book_package,cancel_package, block_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id, get_my_booking_by_id, unblock_package, get_review_package_and_user_id, activate_review, deactivate_review,  get_latest_heighest_reviews
+from app.crud.customer import book_package,cancel_package, block_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id, get_my_booking_by_id, unblock_package, get_review_package_and_user_id, activate_review, deactivate_review,  get_latest_packages_reviews
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.schema.customer import BookingCreate, ContactUsCreate, PackageReviewCreate, PackageReviewUpdate
 from app.core.OAuth import allow_roles
@@ -112,6 +112,6 @@ async def activateReview(id:UUID, db:AsyncSession=Depends(get_db)):
 async def deactivateReview(id:UUID, db:AsyncSession=Depends(get_db)):
      return await deactivate_review(id, db)
 
-# @router.get("/latestHeighestReviews")
-# async def latestHeighestReviews(db:AsyncSession):
-#      return await get_latest_heighest_reviews(db)
+@router.get("/getLatestPackagesAndReviews")
+async def getLatestPackagesAndReviews(db:AsyncSession=Depends(get_db)):
+     return await get_latest_packages_reviews(db)

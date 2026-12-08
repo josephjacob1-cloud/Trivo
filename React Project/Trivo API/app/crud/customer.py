@@ -391,16 +391,31 @@ async def deactivate_review(id:UUID, db:AsyncSession):
     await db.refresh(review)
     return review
 
-async def get_latest_heighest_reviews(db:AsyncSession):
-    # data = await db.execute(select(Review).where(
-    #     Review.active == True
-    #     )
-    # .order_by(
-    #     desc(Review.rating), 
-    #     desc(Review.created_at)
-    # ).
-    # limit(4)
-    # )
-    # reviews = data.scalars().all()
-    # return reviews
-    return false
+async def get_latest_packages_reviews(db:AsyncSession):
+    data = await db.execute(select(Review, Package, User).join(Package, Review.package_id==Package.id).join(User, Review.user_id==User.id).where(
+        Review.active == True
+        )
+    .order_by(
+        desc(Review.rating), 
+        desc(Review.created_at)
+    ).
+    limit(4)
+    )
+    rev = data.all()
+    reviews = []
+    for r,p,u in rev:
+        item = {
+            "packageName":p.name,
+            "userName":u.name,
+            "review":r.review,
+            "id":r.id,
+            "rating":r.rating
+        }
+        reviews.append(item)
+
+    packs = await db.execute(select(Package).where(Package.active == True)
+                             .order_by(
+                                 desc(Package.modified_at)
+                             ).limit(4))
+    packages = packs.scalars().all()
+    return {"reviews":reviews, "packages":packages}

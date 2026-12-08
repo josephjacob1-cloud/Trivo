@@ -1,7 +1,7 @@
 import { apiRequest } from "./apiClient";
 import { GET_PACKAGES, GET_ALL_PACKAGES, DISABLE_PACKAGE, ADD_PACKAGE, UPDATE_PACKAGE, GET_PACKAGE_BY_ID, 
   GET_PACKAGES_CUSTOMERS, GET_ALL_BOOKINGS, ADD_REVIEW, GET_PACKAGE_REVIEW_BY_ID, GET_PACKAGE_REVIEW_BY_USER_ID,
-   DELETE_REVIEW_BY_ID, UPDATE_REVIEW, GET_ALL_PACKAGES_REVIEWS, ACTIVATE_REVIEW, DEACTIVATE_REVIEW } from "./api";
+   DELETE_REVIEW_BY_ID, UPDATE_REVIEW, GET_ALL_PACKAGES_REVIEWS, ACTIVATE_REVIEW, DEACTIVATE_REVIEW, GET_LATEST_HEIGHEST_REVIEWS } from "./api";
 
 
 export async function getPackagesByRole(userRole) {
@@ -108,5 +108,11 @@ export const activatePackageReview = async (reviewID) => {
 export const deactivatePackageReview = async (reviewID) => {
     return await apiRequest(`${DEACTIVATE_REVIEW}/${reviewID}`, {
         method: "PATCH"
+    });
+}
+
+export const getLatestPackagesAndReviews = async () => {
+    return await apiRequest(GET_LATEST_HEIGHEST_REVIEWS, {
+        method: "GET"
     });
 }

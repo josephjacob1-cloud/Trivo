@@ -38,6 +38,9 @@ export const UPDATE_REVIEW = `/customer/updateReview`
 export const ACTIVATE_REVIEW = `/customer/activateReview`
 export const DEACTIVATE_REVIEW = `/customer/deactivateReview`
 
+export const GET_LATEST_HEIGHEST_REVIEWS = `/customer/getLatestPackagesAndReviews
+`
+
 
 
 
