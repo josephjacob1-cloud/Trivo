@@ -9,7 +9,7 @@ import Packages from './components/package/Packages'
 import Consultant from './components/Consultant/Consultant'
 import MyBooking from './components/myBooking/MyBooking'
 import AboutUs from './components/AboutUs'
-import ContactUs from './components/Consultant/ContactUs'
+import ContactUs from './components/consultant/ContactUs'
 import PackageView from './components/package/PackageView'
 import { Route, Routes, NavLink, useNavigate, Outlet, data } from 'react-router-dom'
 import ConsultantList from './components/Consultant/ConsultantList'
@@ -48,29 +48,22 @@ import PackageReviewList from './components/package/PackageReviewList'
 function App() {
   const [isLogin, setIsLogin] = useState(false)
   const [userName, setUserName] = useState("Guest")
-  const [page, setPage] = useState("home")
+  // const [page, setPage] = useState("home")
 
   //  let places = []
-  const [places, setPlaces] = useState([])
+  // const [places, setPlaces] = useState([])
 
   const [selectedPackage, setSelectedPackage] = useState(null);
   // const [selectedPackage, setSelectedPackage] = useState([]);
-  const [totalConsultantList, setTotalConsultantList] = useState([])
+  // const [totalConsultantList, setTotalConsultantList] = useState([])
   const [consultants, setConsultants] = useState(null)
   const [destination, setDestination] = useState({})
   const [userRole, setUserRole] = useState(
     localStorage.getItem("role")
   );
-  const userData = { page, setPage, selectedPackage, setSelectedPackage, places, setPlaces, consultants, setConsultants, setTotalConsultantList, destination, setDestination, userRole, setUserRole }
-  // useEffect(() => {
-  //   console.log(selectedPackage.name)
-  //   console.log(selectedPackage.highlights)
-  //   window.scrollTo(0, 0);
-  // }, [selectedPackage]);
+  const userData = {selectedPackage, setSelectedPackage, consultants, setConsultants, destination, setDestination, userRole, setUserRole }
+  // const userData = { page, setPage, selectedPackage, setSelectedPackage, places, setPlaces, consultants, setConsultants, setTotalConsultantList, destination, setDestination, userRole, setUserRole }
 
-  useEffect(() => {
-    // handlePackages();
-  }, [])
 
 
   const handlePackages = async () => {
@@ -79,7 +72,7 @@ function App() {
         GET_PACKAGES_CUSTOMERS
       );
       const data = await response.json();
-      setPlaces(data)
+      // setPlaces(data)
       if (!response.ok) {
         throw new Error("Failed to fetch packages");
       } else {

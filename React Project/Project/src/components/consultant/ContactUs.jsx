@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { submitContact } from "../../api/customerApi";
 import { getUserProfile } from "../../api/authAPI";
+import UserContext from "../UserContext"
 
 const ContactUs = () => {
   console.log("contact US page")
@@ -10,10 +11,12 @@ const ContactUs = () => {
   const [subject, setSubject] = useState("")
   const [message, setMessage] = useState("")
   const [serverMessage, setServerMessage] = useState("");
+  const userData = useContext(UserContext);
+  const [pack, setPack] = useState(userData.selectedPackage)
   const handleSubmit = async (e) => {
     e.preventDefault()
     console.log("Form submitted");
-    const params = { name, email, phone, subject, message }
+    const params = { name, email, phone, subject, message, "package_id": pack ? pack.id : none }
     console.log("Contact form data:", params);
     try {
       const data = await submitContact(params);
@@ -25,7 +28,7 @@ const ContactUs = () => {
       }, 3000)
     } catch (error) {
       console.error("Contact API error:", error);
-      setServerMessage("Error : "+error)
+      setServerMessage("Error : " + error)
       setTimeout(() => {
         setServerMessage("")
       }, 3000)
@@ -45,9 +48,14 @@ const ContactUs = () => {
   const resetForm = () => {
     setSubject("")
     setMessage("")
+    setPack(null)
+    userData.setSelectedPackage(null)
   }
   useEffect(() => {
     fetchUser()
+    return()=>{
+      userData.setSelectedPackage(null)
+    }
   }, [])
   return (
     <section className="py-5 bg-light">
@@ -159,7 +167,18 @@ const ContactUs = () => {
                       required
                     />
                   </div>
-
+                  {pack && (
+                    <div className="mb-3">
+                      <label className="form-label">
+                        Selected Package to Enquire
+                      </label>
+                      <input                        
+                        className="form-control"                        
+                        value={pack.name}
+                        disabled                        
+                      />
+                    </div>
+                  )}
                   <div className="mb-3">
                     <label className="form-label">
                       Subject

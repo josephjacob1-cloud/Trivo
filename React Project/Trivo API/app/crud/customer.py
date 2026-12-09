@@ -314,12 +314,26 @@ async def add_contact_us(data: ContactUsCreate, db:AsyncSession):
     return new_contact
 
 async def get_enquiries(db:AsyncSession):
-    enq = await db.execute(select(ContactUs)
+    enq = await db.execute(select(ContactUs, Package).join(Package, ContactUs.package_id==Package.id)
                            .order_by(
                                desc(ContactUs.modified_at)
                            ))
-    all = enq.scalars().all()
-    return all
+    enquiries = enq.all()
+    result = []
+    for c,p in enquiries:
+        item = {
+            "id":c.id,
+            "subject":c.subject,
+            "name":c.name,
+            "email":c.email,
+            "phone":c.phone,
+            "message":c.message,
+            "action":c.action,
+            "package_id":c.package_id,
+            "package_name":p.name
+        }
+        result.append(item)
+    return result
 
 async def update_enquiry(id:UUID, action:ContactUsUpdateAction, db:AsyncSession):
     data = await db.execute(select(ContactUs).where(ContactUs.id == id))

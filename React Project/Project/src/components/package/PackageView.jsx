@@ -15,6 +15,7 @@ export default function PackageView() {
     const [pack, setPack] = useState(null);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
+    const userData = useContext(UserContext);
     // const pack = useContext(UserContext).selectedPackage;
     // const IMG_PATH = "http://127.0.0.1:8000/";
     const navigate = useNavigate()
@@ -120,7 +121,12 @@ export default function PackageView() {
                             <p>
                                 <button className="btn btn-primary w-100 bgTeal mb-3 fw-bold " onClick={() => navigate(`/customer/booking/${pack.id}`)}>Book Now</button>
 
-                                <button className="btn btn-white w-100 btn-outline-primary fw-bold disabled">Enquire Now</button>
+                                <button className="btn btn-white w-100 btn-outline-primary fw-bold " 
+                                onClick={(e)=>{
+                                    userData.setSelectedPackage(pack),
+                                    navigate("/contact")
+                                }}
+                                >Enquire Now</button>
                             </p>
 
                         </div>

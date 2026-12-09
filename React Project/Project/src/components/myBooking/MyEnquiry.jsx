@@ -65,6 +65,7 @@ export default function MyEnquiry() {
               <th>User</th>
               <th>Email</th>
               <th>Phone</th>
+              <th>Related To</th>
               <th>Message</th>
               <th>Action</th>
             </tr>
@@ -78,8 +79,8 @@ export default function MyEnquiry() {
                 <td>{e.name}</td>
                 <td className='normalText'><a href={`mailto:${e.email}`} >{e.email}</a></td>
                 <td><a href={`tel:${e.phone}`}>{e.phone}</a></td>
-                <td>{e.message}</td>
-
+               <td>{e.package_name}</td>
+                <td>{e.message}</td>                
                 <td>
                   {editingId === e.id ? (
                     <div style={{
