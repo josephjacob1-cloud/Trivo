@@ -9,6 +9,7 @@ const ContactUs = () => {
   const [phone, setPhone] = useState("")
   const [subject, setSubject] = useState("")
   const [message, setMessage] = useState("")
+  const [serverMessage, setServerMessage] = useState("");
   const handleSubmit = async (e) => {
     e.preventDefault()
     console.log("Form submitted");
@@ -17,13 +18,22 @@ const ContactUs = () => {
     try {
       const data = await submitContact(params);
       console.log("API response:", data);
+      resetForm()
+      setServerMessage("Submitted Successfully");
+      setTimeout(() => {
+        setServerMessage("")
+      }, 3000)
     } catch (error) {
       console.error("Contact API error:", error);
+      setServerMessage("Error : "+error)
+      setTimeout(() => {
+        setServerMessage("")
+      }, 3000)
     }
   }
   const fetchUser = async () => {
     const userID = localStorage.getItem("userID");
-    console.log(" user id : "+userID)
+    console.log(" user id : " + userID)
     if (userID != null) {
       const data = await getUserProfile(userID);
       console.log("User Profile:---", data);
@@ -31,10 +41,14 @@ const ContactUs = () => {
       setEmail(data.email)
       setPhone(data.phone)
     }
-  }  
+  }
+  const resetForm = () => {
+    setSubject("")
+    setMessage("")
+  }
   useEffect(() => {
     fetchUser()
-  },[])
+  }, [])
   return (
     <section className="py-5 bg-light">
       <div className="container">
@@ -180,7 +194,11 @@ const ContactUs = () => {
                   >
                     Send Message
                   </button>
-
+                  {serverMessage && (
+                    <span className="alert ">
+                      {serverMessage}
+                    </span>
+                  )}
                 </form>
 
               </div>

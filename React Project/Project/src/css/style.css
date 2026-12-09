@@ -61,7 +61,9 @@ body {
 }
 
 .reviewCard {
-    background-color: cadetblue;
+    /* background-color: cadetblue; */
+    border: 1px solid #CCC;
+    padding: 2px;
     border-radius: 5px;
     margin: 10px;
     width: 260px;
@@ -449,4 +451,7 @@ body {
     object-fit: cover;
     border: 1px solid #ddd;
     border-radius: 8px;
+}
+.normalText{
+    text-decoration: none;
 }

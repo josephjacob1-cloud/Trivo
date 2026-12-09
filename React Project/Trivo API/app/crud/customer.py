@@ -6,9 +6,10 @@ from sqlalchemy import desc, func, select
 from app.crud.destination import get_destinations_by_ID, view_destination_images
 from app.model.packages import Package
 from app.model.user import User
-from app.schema.customer import BookingCreate, ContactUsCreate, PackageReviewCreate, PackageReviewUpdate
+from app.schema.customer import BookingCreate, ContactUsCreate, ContactUsUpdateAction, PackageReviewCreate, PackageReviewUpdate
 from app.model.customer import Booking, ContactUs, Review
 from fastapi import  HTTPException, status
+from app.model.destination import Destination
 
 
 async def view_customer_package(db:AsyncSession):
@@ -312,6 +313,25 @@ async def add_contact_us(data: ContactUsCreate, db:AsyncSession):
     await db.refresh(new_contact)
     return new_contact
 
+async def get_enquiries(db:AsyncSession):
+    enq = await db.execute(select(ContactUs)
+                           .order_by(
+                               desc(ContactUs.modified_at)
+                           ))
+    all = enq.scalars().all()
+    return all
+
+async def update_enquiry(id:UUID, action:ContactUsUpdateAction, db:AsyncSession):
+    data = await db.execute(select(ContactUs).where(ContactUs.id == id))
+    enq = data.scalar_one_or_none()
+    if not enq:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enquiry details not found") 
+    
+    enq.action = action.action
+    await db.commit()
+    await db.refresh(enq)
+    return "Updated successfully"
+
 async def add_review(review:PackageReviewCreate, db:AsyncSession):
     new_review = Review(**review.dict())
     db.add(new_review)
@@ -319,18 +339,21 @@ async def add_review(review:PackageReviewCreate, db:AsyncSession):
     await db.refresh(new_review)
     return new_review
 
-async def get_all_review(db:AsyncSession):
-    # data = await db.execute(select(Review))
-    # return data.scalars().all()    
-    data = await db.execute(select(Review, User).join(User, Review.user_id==User.id))
+async def get_all_review(db:AsyncSession):     
+    data = await db.execute(select(Review, User, Package).join(User, Review.user_id==User.id)
+                            .join(Package, Review.package_id==Package.id)
+                            .order_by(
+                                desc(Review.created_at)
+                            ))
     reviews = data.all() 
     result = []
-    for r,u in reviews:
+    for r,u,p in reviews:
         item = {
             "id": r.id,
-            "user_id": u.id,
+            "user_email": u.email,
             "user_name": u.name,
             "package_id": r.package_id,
+            "package_name": p.name,
             "rating": r.rating,
             "review": r.review,
             "active": r.active,
@@ -398,18 +421,20 @@ async def get_latest_packages_reviews(db:AsyncSession):
     .order_by(
         desc(Review.rating), 
         desc(Review.created_at)
-    ).
-    limit(4)
+    ).limit(4)
     )
     rev = data.all()
     reviews = []
     for r,p,u in rev:
         item = {
             "packageName":p.name,
+            "package_id":p.id,
             "userName":u.name,
             "review":r.review,
             "id":r.id,
-            "rating":r.rating
+            "rating":r.rating,
+            "coverImage":p.coverImage,
+            "date":r.created_at
         }
         reviews.append(item)
 
@@ -418,4 +443,20 @@ async def get_latest_packages_reviews(db:AsyncSession):
                                  desc(Package.modified_at)
                              ).limit(4))
     packages = packs.scalars().all()
-    return {"reviews":reviews, "packages":packages}
+    result = []
+    
+    for p in packages:       
+        destination = await get_destinations_by_ID(p.destination_ids[0], db)
+        item={         
+            "id":p.id,
+            "name":p.name,
+            "coverImage":p.coverImage,
+            "modified_at":p.modified_at,
+            "category":p.category,
+            "city":destination.city,
+            "country":destination.country,
+            "price":p.price
+        }
+        result.append(item)
+
+    return {"reviews":reviews, "packages":result}

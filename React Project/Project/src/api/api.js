@@ -75,6 +75,9 @@ export const SUBMIT_CONTACT = `/customer/contactUs`
 
 export const GET_ALL_BOOKINGS = `/agent/getAllBooking`
 
+export const GET_ENQUIRIES = `/customer/getenquiries`
+export const UPDATE_ENQUIRIES_ACTION = `/customer/updateEnquiry`
+
 
 // DESTINATION
 

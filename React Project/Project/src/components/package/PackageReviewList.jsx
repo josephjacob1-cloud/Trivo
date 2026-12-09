@@ -46,12 +46,12 @@ export default function PackageReviewList() {
                 <thead>
                     <tr>
                         <th>No</th>
-                        <th>Review ID</th>
-                        <th>Package ID</th>
+                        <th>Package</th>
                         <th>User</th>
-                        <th>User ID</th>
+                        <th>Email</th>
                         <th>Rating</th>
                         <th>Comment</th>
+                        <th>Date</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -59,12 +59,12 @@ export default function PackageReviewList() {
                     {reviews.map((review, i) => (
                         <tr key={review.id}>
                             <td>{i + 1}</td>
-                            <td>{review.id}</td>
-                            <td>{review.package_id}</td>
+                            <td>{review.package_name}</td>
                             <td>{review.user_name}</td>
-                            <td>{review.user_id}</td>
+                            <td>{review.user_email}</td>
                             <td>{review.rating}</td>
                             <td>{review.review}</td>
+                            <td>{new Date(review.created_at).toLocaleString()}</td>
                             <td>
                                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                     <label className="switch">

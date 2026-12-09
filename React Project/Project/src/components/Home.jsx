@@ -11,6 +11,7 @@ import Everest from '../assets/places/mount-everest.jpg'
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { getLatestPackagesAndReviews } from '../api/packageApi'
+import { BASE_URL } from '../api/api'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -32,6 +33,15 @@ export default function Home() {
     useEffect(() => {
         loadPackagesandReviews()
     }, [])
+    const truncateSentences = (text, count = 2) => {
+        if (!text) return "";
+
+        // const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+        const sentences = text.split(" ")
+        return sentences.length > count
+            ? sentences.slice(0, count).join(" ") + " ...... "
+            : text;
+    };
     return (<>
         <div>
             <div id="simpleSlider" className="carousel slide" data-bs-ride="carousel">
@@ -81,110 +91,55 @@ export default function Home() {
             </div>
             <div className='container '>
                 <div className='row'>
-                    <div className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate("/packages/view/1")}>
-                        <img src={Effel} alt="Effel" className='placeImg' />
-                        <div className="placeCardText">
-                            <p className='pTitleTxt'>Effect Tower</p>
-                            <p className='pLocTxr'>Paris</p>
-                        </div>
-                    </div>
-                    <div className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate("/packages/view/5")}>
-                        <img src={Burj} alt="Burj" className='placeImg' />
-                        <div className="placeCardText">
-                            <p className='pTitleTxt'>Burj Khalifa</p>
-                            <p className='pLocTxr'>UAE</p>
-                        </div>
-                    </div>
-                    <div className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate("/packages/view/5")}>
-                        <img src={Taj} alt="Taj" className='placeImg' />
-                        <div className="placeCardText">
-                            <p className='pTitleTxt'>Taj Mahal</p>
-                            <p className='pLocTxr'>New Delhi</p>
-                        </div>
-                    </div>
-                    <div className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate("/packages")}>
-                        <img src={Opera} alt="Opera" className='placeImg' />
-                        <div className="placeCardText">
-                            <p className='fs-5 text-white shadow  bgTeal p-2' style={{ opacity: '0.7', borderRadius: '10px', margin: '0 0 50px 60px' }}>Explore More</p>
+                    {
+                        packages.map((p) => (
+                            <div key={p} className="col-sm-3 placeCard" style={{ cursor: 'pointer' }} onClick={(e) => navigate(`/packages/view/${p.id}`)}>
+                                <img src={`${BASE_URL}${p.coverImage}`} alt={p.name} className='placeImg' />
+                                <div className="placeCardText">
+                                    <p className='pTitleTxt'>{p.name}</p>
+                                    <p className='pLocTxr'>{p.city} | {p.country} | {p.category}</p>
+                                </div>
 
-                        </div>
-                    </div>
+                            </div>
+                        ))
+                    }
                 </div>
+                
 
                 <p className="h5 reviewHead">Review Highlights</p>
                 <div className='row'>
                     {
-                        reviews.map((r)=>(
-                            <div className="col-sm-3 reviewCard p-3 " key={r}>
-                                <p className='h6 fw-bold'>{r.packageName}</p>
-                                <p className=''>{r.review}</p>
-                                 <div className='color-red reviewStar'>
-                                     <span className="text-warning">
-                                            {"★".repeat(r.rating)}
-                                            {"☆".repeat(5 - r.rating)}
-                                        </span>
-                                 </div>
-                                </div>
-                        ))
+                        reviews.map((r) => (
+                            <div className="col-sm-3 reviewCard p-3 " key={r}
+                                >
+                    <p className='h6 fw-bold' onClick={(e) => (navigate(`/packages/view/${r.package_id}#reviews`) )} style={{cursor:'pointer'}} >
+                        <img className='' src={`${BASE_URL}${r.coverImage}`}
+                            style={{ border: '1px solid #CCC', padding: '2px', marginRight: '4px', width: '50px', height: '50px', borderRadius: '25px' }} />
+                        {r.packageName}
+                        
+                        </p>
+                        
+                    <p className=''><span style={{fontSize:'20px', color:'#'}}><i class="bi bi-chat-right-quote"></i> </span>
+                    {truncateSentences(r.review, 20)}</p>
+                    <div className='color-red reviewStar d-flex justify-content-between align-items-center'>
+                        <span>
+                            <span style={{fontWeight:'bold'}}>{r.userName}<small></small></span><br />
+                        <span className="text-warning">
+                            {"★".repeat(r.rating)}
+                            {"☆".repeat(5 - r.rating)}
+                            <span style={{ fontSize: '12px', fontWeight: 'bold' }}> ({r.rating}/5)</span>
+                        </span>
+                        </span>
+                        <span className='' style={{ fontSize: '12px' }}>{new Date(r.date).toLocaleDateString().toLowerCase()}</span>
+                    </div>
+                </div>
+                ))
                     }
-                </div>
-                <div className='row'>
-                    <div className="col-sm-3 reviewCard p-3 ">
-                        <p className='h6 fw-bold'>“Free tour of Malaysia”</p>
-                        <p className=''>Arrangements were perfect. We really enjoyed. Personnel at locations were very helpful. Everything... View More</p>
-                        <div className='color-red reviewStar'>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-half"></i>
-                            <span>(4.5/5)</span>
-                        </div>
-                    </div>
-
-                    <div className="col-sm-3 reviewCard p-3 ">
-                        <p className='h6 fw-bold'>“Free tour of Malaysia”</p>
-                        <p className=''>Arrangements were perfect. We really enjoyed. Personnel at locations were very helpful. Everything... View More</p>
-                        <div className='color-red reviewStar'>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-half"></i>
-                            <span>(4.5/5)</span>
-                        </div>
-                    </div>
-
-                    <div className="col-sm-3 reviewCard p-3 ">
-                        <p className='h6 fw-bold'>“Free tour of Malaysia”</p>
-                        <p className=''>Arrangements were perfect. We really enjoyed. Personnel at locations were very helpful. Everything... View More</p>
-                        <div className='color-red reviewStar'>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-half"></i>
-                            <span>(4.5/5)</span>
-                        </div>
-                    </div>
-
-                    <div className="col-sm-3 reviewCard p-3 ">
-                        <p className='h6 fw-bold'>“Free tour of Malaysia”</p>
-                        <p className=''>Arrangements were perfect. We really enjoyed. Personnel at locations were very helpful. Everything... View More</p>
-                        <div className='color-red reviewStar'>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-half"></i>
-                            <span>(4.5/5)</span>
-                        </div>
-                    </div>
-
-                </div>
-
             </div>
+            
 
         </div>
+
+    </div >
     </>)
 }

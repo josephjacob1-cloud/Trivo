@@ -3,7 +3,7 @@ export default function PackageViewReviews({ reviews, rating, totalReviews, edit
 
     
     return (
-        <div className="mt-5 mb-5">
+        <div className="mt-5 mb-5" id="reviews">
 
             <h4 className="fw-bold mb-4">{edit ? "Your" : "Customer"} Reviews</h4>
 

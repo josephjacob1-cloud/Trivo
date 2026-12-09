@@ -1,94 +1,141 @@
-import React from 'react'
-import '../../css/style.css'
+
+import React, { useEffect, useState } from 'react';
+import '../../css/style.css';
+import { getEnquiries, updateEnqury } from '../../api/agentApi';
 
 export default function MyEnquiry() {
-  const enquiry = [
-    {
-      "id": 1,
-      "enquiryId": "ENQ001",
-      "customerName": "John Mathew",
-      "phone": "+91 9876543210",
-      "destination": "Munnar",
-      "travelDate": "2026-09-15",
-      "persons": 2,
-      "status": "New"
-    },
-    {
-      "id": 2,
-      "enquiryId": "ENQ002",
-      "customerName": "Anjali Nair",
-      "phone": "+91 9876543211",
-      "destination": "Goa",
-      "travelDate": "2026-10-05",
-      "persons": 4,
-      "status": "Contacted"
-    },
-    {
-      "id": 3,
-      "enquiryId": "ENQ003",
-      "customerName": "Rahul Kumar",
-      "phone": "+91 9876543212",
-      "destination": "Dubai",
-      "travelDate": "2026-11-20",
-      "persons": 2,
-      "status": "Quotation Sent"
-    },
-    {
-      "id": 4,
-      "enquiryId": "ENQ004",
-      "customerName": "Sneha Thomas",
-      "phone": "+91 9876543213",
-      "destination": "Paris",
-      "travelDate": "2026-12-18",
-      "persons": 3,
-      "status": "Confirmed"
-    },
-    {
-      "id": 5,
-      "enquiryId": "ENQ005",
-      "customerName": "Arun George",
-      "phone": "+91 9876543214",
-      "destination": "Maldives",
-      "travelDate": "2027-01-10",
-      "persons": 2,
-      "status": "Closed"
+  const [enquiry, setEnquiry] = useState([]);
+  const [editingId, setEditingId] = useState(null);
+  const [editAction, setEditAction] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const loadEnquiries = async () => {
+    try {
+      const data = await getEnquiries();
+      setEnquiry(data);
+    } catch (error) {
+      console.log(error);
     }
-  ]
-  const cleanKey = (key) => key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()).trim();
+  };
+
+  useEffect(() => {
+    loadEnquiries();
+  }, []);
+
+  const handleEdit = (e) => {
+    setEditingId(e.id);
+    setEditAction(e.action || '');
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setEditAction('');
+  };
+
+  const handleSave = async (id) => {
+    if (!editAction.trim()) {
+      alert('Action cannot be empty');
+      return;
+    }
+
+    try {
+      setSaving(true);
+      const data = await updateEnqury(id, { "action": editAction })
+      console.log(data)
+      setEditingId(null);
+      loadEnquiries()
+
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div>
-      <p className='h3'>Enquiries</p>
-      <div>
-        <table className='consultantTable'>         
-          <tr>
-            {
-              Object.keys(enquiry[0]).map((key, value) =>
+      <p className="h3">Enquiries</p>
 
-                <th key={key}>
-                  {cleanKey(key)}
-                </th>
-              )
-            }
-          </tr>
-          {
-            enquiry.map((e, i) =>
-              <Details data={e} ></Details>
-            )
-          }
+      <div>
+        <table className="consultantTable">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Subject</th>
+              <th>User</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Message</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {enquiry.map((e, i) => (
+              <tr key={e.id}>
+                <td>{i + 1}</td>
+                <td>{e.subject}</td>
+                <td>{e.name}</td>
+                <td className='normalText'><a href={`mailto:${e.email}`} >{e.email}</a></td>
+                <td><a href={`tel:${e.phone}`}>{e.phone}</a></td>
+                <td>{e.message}</td>
+
+                <td>
+                  {editingId === e.id ? (
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}>
+                      <textarea style={{ resize: 'none' }}
+                        type="text"
+                        value={editAction}
+                        onChange={(event) =>
+                          setEditAction(event.target.value)
+                        }
+                        autoFocus
+                      ></textarea>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSave(e.id)}
+                        disabled={saving}
+                        title="Save"
+                      >
+                        ✓
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleCancel}
+                        title="Cancel"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ) : (
+                    <textarea
+                      onClick={() => handleEdit(e)}
+                      style={{
+                        cursor: 'pointer',
+                        borderBottom: '1px dashed gray',
+                        fontSize:'12px',
+                        border:'none',
+                        background:'none',
+                        resize:'none'
+                      }}
+                      title="Click to edit"
+                      value={e.action}
+                    >
+                      
+                    </textarea>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
     </div>
-  )
-}
-function Details({ data }) {
-  return <>
-    <tr>
-      {
-        Object.keys(data).map((key, value) => 
-          <td className={`${key} ${String(data[key].toString().toLowerCase())}`}>{data[key]}</td>
-        )
-      }
-    </tr>
-  </>
+  );
 }

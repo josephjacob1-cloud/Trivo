@@ -16,6 +16,10 @@ class ContactUsCreate(BaseModel):
   phone:str
   subject:str
   message:str
+  package_id:int | None = None
+
+class ContactUsUpdateAction(BaseModel):
+  action:str
 
 class PackageReviewCreate(BaseModel):
   package_id:int

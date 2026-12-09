@@ -423,6 +423,7 @@ const BookingDetails = () => {
                     )}
                 </div>
             </div>
+            
             {myReviews && <PackageViewReviews
                 reviews={reviews}
                 rating={rating}

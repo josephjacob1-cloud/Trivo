@@ -55,10 +55,7 @@ export default function PackageView() {
         return <p>Package not found.</p>;
     }
     return (<>
-        <div>
-            Package View - {id}
-
-        </div>
+        
         <div>
             <div
                 style={{

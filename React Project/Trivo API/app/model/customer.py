@@ -32,6 +32,10 @@ class ContactUs(Base):
   phone=Column(String)
   subject=Column(String)
   message=Column(String)
+  package_id=Column(Integer, nullable=True, default=None)
+  action=Column(String, default="not replied") 
+  created_date= Column(DateTime,nullable=False, server_default=func.now())
+  modified_at = Column( DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
 class Review(Base):
   __tablename__="package_reviews"
