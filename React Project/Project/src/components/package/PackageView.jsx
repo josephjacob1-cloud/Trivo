@@ -33,6 +33,7 @@ export default function PackageView() {
         } catch (error) {
             console.error("Package loading error:", error);
             setError(error.message || "Unable to load package");
+            // navigate("/packages")
         } finally {
             setLoading(false);
         }

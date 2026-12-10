@@ -51,6 +51,7 @@ export const GET_LATEST_HEIGHEST_REVIEWS = `/customer/getLatestPackagesAndReview
 export const GET_ALL_PACKAGES=`/packages/getPackages`;
 
 export const DISABLE_PACKAGE=`/packages/disablePackage`;
+export const ENABLE_PACKAGE=`/packages/enablePackage`;
 export const ADD_PACKAGE = `/packages/addPackage`;
 export const UPDATE_PACKAGE = `/packages/updatePackage`;
 

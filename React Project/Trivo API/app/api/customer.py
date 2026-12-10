@@ -25,12 +25,42 @@ async def viewCustomerPackages(db:AsyncSession=Depends(get_db), payload:dict = D
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only customer can se the packages")
     return await view_customer_package(db)
 
+# @router.get("/viewCustomerPackagesDetail")
+# async def viewCustomerPackagesDetail(db:AsyncSession=Depends(get_db), payload:dict = Depends(verify_token)):
+#     print(payload.get("role"), USER_CUSTOMER, USER_AGENT)
+#     if payload.get("role") not in (USER_CUSTOMER, USER_AGENT):
+#        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only customer can se the packages") 
+#     return await view_package_detail(db)
+
 @router.get("/viewCustomerPackagesDetail")
-async def viewCustomerPackagesDetail(db:AsyncSession=Depends(get_db), payload:dict = Depends(verify_token)):
-    print(payload.get("role"), USER_CUSTOMER, USER_AGENT)
+async def viewCustomerPackagesDetail(
+    keyword: str = None,
+    destination_id: int = None,
+    category: str = None,
+    min_price: float = None,
+    max_price: float = None,
+    min_days: int = None,
+    max_days: int = None,
+    min_rating: float = None,
+    db: AsyncSession = Depends(get_db), 
+    payload:dict = Depends(verify_token)
+):
     if payload.get("role") not in (USER_CUSTOMER, USER_AGENT):
-       raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only customer can se the packages") 
-    return await view_package_detail(db)
+       raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only customer/agents can see the packages") 
+    return await view_package_detail(
+        db,
+        active_only=True,
+        keyword=keyword,
+        destination_id=destination_id,
+        category=category,
+        min_price=min_price,
+        max_price=max_price,
+        min_days=min_days,
+        max_days=max_days,
+        min_rating=min_rating
+    )
+
+
 
 @router.get("/viewCustomerPackagesDetailById/{id}")
 async def viewCustomerPackagesDetailById(id:int, db:AsyncSession=Depends(get_db), current_user: dict = Depends(allow_roles("customer", "agent", "consultant"))):

@@ -5,6 +5,7 @@ import UserContext from '../UserContext';
 import { useNavigate } from 'react-router-dom';
 import { BASE_URL } from '../../api/api';
 import { getPackagesByRole } from '../../api/packageApi';
+import PackageFilter from './PackageFilter';
 export default function Packages() {
 
 
@@ -15,6 +16,19 @@ export default function Packages() {
     const navigate = useNavigate()
     // const role = localStorage.getItem("role");
     const [searchKey, setSearchKey] = useState("")
+    const [destinationOptions, setDestinationOptions] = useState([]);
+    const [categoryOptions, setCategoryOptions] = useState([]);
+    const [filters, setFilters] = useState({
+        keyword: "",
+        destination_id: "",
+        category: "",
+        min_price: "",
+        max_price: "",
+        min_days: "",
+        max_days: "",
+        min_rating: ""
+    });
+    const [loading, setLoading] = useState(false);
     // const [destinationFilter, setDestinationFilter] = useState("");
     // const [durationFilter, setDurationFilter] = useState("");
     // const [budgetFilter, setBudgetFilter] = useState("");
@@ -32,10 +46,34 @@ export default function Packages() {
             // console.log("Current userRole:", userRole);
 
             try {
-                const data = await getPackagesByRole(userRole);
 
+                const data = await getPackagesByRole(userRole);
                 console.log("Packages received:", data);
-                setPackages(data);
+                setPackages(data || []);
+
+                const destinations = new Map();
+                const categories = new Set();
+
+                (data || []).forEach((p) => {
+                    p.destination?.forEach((d) => {
+                        destinations.set(d.id, d);
+                    });
+
+                    if (p.category) {
+                        categories.add(p.category);
+                    }
+                });
+
+                setDestinationOptions(Array.from(destinations.values()));
+                setCategoryOptions(Array.from(categories));
+
+
+
+
+
+
+
+
             } catch (err) {
                 console.error("Failed to fetch packages:", err.message);
             }
@@ -56,50 +94,91 @@ export default function Packages() {
             console.log(err.message);
         }
     };
-    const filteredPackages = packages.filter((p) => {
-        const search = searchKey.toLowerCase().trim();
+    // Handle filter input changes
+    const handleFilterChange = (e) => {
 
-        return (
-            p.packageName?.toLowerCase().includes(search) ||
-            p.name?.toLowerCase().includes(search) ||
-            p.category?.toLowerCase().includes(search) ||
-            p.destination?.some((d) =>
-                d.city?.toLowerCase().includes(search) ||
-                d.country?.toLowerCase().includes(search)
-            )
-        );
-    });
+        const { name, value } = e.target;
+
+        setFilters((prev) => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+
+    // Apply filters
+    const handleSearch = async () => {
+        console.log("Selected filters:", filters);
+        console.log("User role:", userRole);
+
+        setLoading(true);
+
+        try {
+            const data = await getPackagesByRole(userRole, filters);
+            console.log("Filtered packages:", data);
+            setPackages(data || []);
+        } catch (err) {
+            console.error("Package filtering failed:", err);
+            setPackages([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    // Clear filters
+    const handleClear = async () => {
+
+        const emptyFilters = {
+            keyword: "",
+            destination_id: "",
+            category: "",
+            min_price: "",
+            max_price: "",
+            min_days: "",
+            max_days: "",
+            min_rating: ""
+        };
+
+        setFilters(emptyFilters);
+
+        setLoading(true);
+
+        try {
+
+            const data = await getPackagesByRole(userRole);
+
+            setPackages(data || []);
+
+        } catch (err) {
+
+            console.error("Failed to reset packages:", err);
+
+            setPackages([]);
+
+        } finally {
+            setLoading(false);
+        }
+    };
+    // const filteredPackages = packages.filter((p) => {
+    //     const search = searchKey.toLowerCase().trim();
+
+    //     return (
+    //         p.packageName?.toLowerCase().includes(search) ||
+    //         p.name?.toLowerCase().includes(search) ||
+    //         p.category?.toLowerCase().includes(search) ||
+    //         p.destination?.some((d) =>
+    //             d.city?.toLowerCase().includes(search) ||
+    //             d.country?.toLowerCase().includes(search)
+    //         )
+    //     );
+    // });
 
     return (<>
         <div >
 
-            <div className='packagesHeadSec'>
-                <div style={{ textAlign: 'right' }} className='pt-2 px-2'>
-                    {/* <button className='btn btn-info text-white fw-bold' onClick={(e)=>navigate('addpackage')}>+Add Package</button> */}
-                    {(userRole === "agent" || userRole === "consultant") && (
-                        <button
-                            className="btn btn-info text-white fw-bold"
-                            onClick={() => navigate("/packages/add")}
-                        >
-                            + Add Package
-                        </button>
-                    )}
 
-                </div>
-                <div className='pkHeadTexts'>
-                    <p className='pkTxt1'>Home {'>'} Tour Packages</p>
-                    <p className='h1 pkTxt2'>Explore Amazing <br />Tour Packages</p>
-                    <p className='pkTxt3'>Find the best destination around the world with our exclusice tour packages</p>
-                    <div className="input-group">
-                        <input value={searchKey} onChange={(e) => setSearchKey(e.target.value)} type="search" className="form-control" placeholder="Search tou destination or packages" aria-label="Search" aria-describedby="search-addon" />
-                        <span className="input-group-text" id="search-addon">
-                            <i className="bi bi-search"></i>
-                        </span>
-
-                    </div>
-                </div>
-            </div>
-            <div className='container '>
+            {/* <div className='container '>
                 <div className='row'>
                     <div className='col-sm-2'>
                         <div style={{ display: 'flex' }} className='align-items-center text-center'>
@@ -171,13 +250,29 @@ export default function Packages() {
 
                 </div>
 
+            </div> */}
+            <div className='container '>
+                <PackageFilter
+                    filters={filters}
+                    onFilterChange={(name, value) =>
+                        setFilters(prev => ({
+                            ...prev,
+                            [name]: value
+                        }))
+                    }
+                    onSearch={handleSearch}
+                    onClear={handleClear}
+                    destinations={destinationOptions}
+                    categories={categoryOptions}
+                    loading={loading}
+                />
             </div>
             <div className='container'>
                 <div className='container'>
                     <div className='row' style={{ display: 'flex', flexWrap: 'wrap' }}>
 
-                        {filteredPackages.length > 0 ? (
-                            filteredPackages.map((p) => (
+                        {packages.length > 0 ? (
+                            packages.map((p) => (
                                 <Card
                                     key={p.id}
                                     pack={p}

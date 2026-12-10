@@ -1,64 +1,92 @@
 import { apiRequest } from "./apiClient";
-import { GET_PACKAGES, GET_ALL_PACKAGES, DISABLE_PACKAGE, ADD_PACKAGE, UPDATE_PACKAGE, GET_PACKAGE_BY_ID, 
-  GET_PACKAGES_CUSTOMERS, GET_ALL_BOOKINGS, ADD_REVIEW, GET_PACKAGE_REVIEW_BY_ID, GET_PACKAGE_REVIEW_BY_USER_ID,
-   DELETE_REVIEW_BY_ID, UPDATE_REVIEW, GET_ALL_PACKAGES_REVIEWS, ACTIVATE_REVIEW, DEACTIVATE_REVIEW, GET_LATEST_HEIGHEST_REVIEWS } from "./api";
+import {
+    GET_PACKAGES, GET_ALL_PACKAGES, DISABLE_PACKAGE, ADD_PACKAGE, UPDATE_PACKAGE, GET_PACKAGE_BY_ID,
+    GET_PACKAGES_CUSTOMERS, GET_ALL_BOOKINGS, ADD_REVIEW, GET_PACKAGE_REVIEW_BY_ID, GET_PACKAGE_REVIEW_BY_USER_ID,
+    DELETE_REVIEW_BY_ID, UPDATE_REVIEW, GET_ALL_PACKAGES_REVIEWS, ACTIVATE_REVIEW, DEACTIVATE_REVIEW, GET_LATEST_HEIGHEST_REVIEWS, ENABLE_PACKAGE
+} from "./api";
 
 
-export async function getPackagesByRole(userRole) {
-  if (userRole === "agent" || userRole === "consultant") {
-    return apiRequest(GET_ALL_PACKAGES);
-  }
 
-  if (userRole === "customer") {
-    return apiRequest(GET_PACKAGES_CUSTOMERS);
-  }
+export async function getPackagesByRole(userRole, filters = {}) {
 
-  // Guest (not logged in)
-  return apiRequest(GET_PACKAGES);
+    let endpoint;
+
+    if (userRole === "agent" || userRole === "consultant") {
+        endpoint = GET_ALL_PACKAGES;
+    }
+    else if (userRole === "customer") {
+        endpoint = GET_PACKAGES_CUSTOMERS;
+    }
+    else {
+        endpoint = GET_PACKAGES;
+    }
+
+    const params = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") {
+            params.append(key, value);
+        }
+    });
+
+    const queryString = params.toString();
+
+    const url = queryString
+        ? `${endpoint}?${queryString}`
+        : endpoint;
+
+    return apiRequest(url);
 }
 
+
 export async function getPackages() {
-  return apiRequest(GET_PACKAGES);
+    return apiRequest(GET_PACKAGES);
 }
 
 //ADMIN VIEW
 export async function getAllPackages() {
-  return apiRequest(GET_ALL_PACKAGES);
+    return apiRequest(GET_ALL_PACKAGES);
 }
 
 
 export async function disablePackage(id) {
-  return apiRequest(`${DISABLE_PACKAGE}/${id}`, {
-    method: 'PATCH',
-  })
+    return apiRequest(`${DISABLE_PACKAGE}/${id}`, {
+        method: 'PATCH',
+    })
 }
 
-export async function addPackage(formData){
-  return apiRequest(`${ADD_PACKAGE}`,{
-    method:"POST",
-     headers: {
+export async function enablePackage(id) {
+    return apiRequest(`${ENABLE_PACKAGE}/${id}`, {
+        method: 'PATCH',
+    })
+}
+
+export async function addPackage(formData) {
+    return apiRequest(`${ADD_PACKAGE}`, {
+        method: "POST",
+        headers: {
             "Content-Type": "application/json",
         },
         body: formData,
-  })
+    })
 }
 
-export async function updatePackage(id,formData) {
-  return apiRequest(`${UPDATE_PACKAGE}/${id}`,{
-    method:"PATCH",     
-    body: formData
-  })
+export async function updatePackage(id, formData) {
+    return apiRequest(`${UPDATE_PACKAGE}/${id}`, {
+        method: "PATCH",
+        body: formData
+    })
 }
 
 export const getPackageById = async (id) => {
-  console.log("getPackageById - ", id)
+    console.log("getPackageById - ", id)
     return await apiRequest(`${GET_PACKAGE_BY_ID}/${id}`, {
         method: "GET"
     });
 };
 
-export const getAllBookings = async() =>{
-  return await apiRequest(GET_ALL_BOOKINGS);
+export const getAllBookings = async () => {
+    return await apiRequest(GET_ALL_BOOKINGS);
 }
 
 export const addPackageReview = async (reviewData) => {

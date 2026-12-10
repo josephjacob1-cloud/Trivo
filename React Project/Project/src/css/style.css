@@ -106,7 +106,7 @@ body {
 }
 
 .input-group {
-    width: 450px;
+    width: 330px;
 }
 
 .pkIcons {
@@ -454,4 +454,87 @@ body {
 }
 .normalText{
     text-decoration: none;
+}
+
+
+/* Trivo World Package Filter */
+
+.package-filter {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 14px;
+    border: 1px solid #e8eeee;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.package-filter-header {
+    margin-bottom: 22px;
+}
+
+.filter-subtitle {
+    color: #0F9D9A;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.package-filter-header h3 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 7px 0;
+    color: #202b35;
+}
+
+.package-filter-header p {
+    color: #78838d;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+.package-filter .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #39464e;
+    margin-bottom: 7px;
+}
+
+.package-filter .form-control,
+.package-filter .form-select,
+.package-filter .input-group-text {
+    min-height: 43px;
+    font-size: 13px;
+    border-color: #dfe6e6;
+}
+
+.package-filter .form-control:focus,
+.package-filter .form-select:focus {
+    border-color: #0F9D9A;
+    box-shadow: 0 0 0 0.15rem rgba(15, 157, 154, 0.12);
+}
+
+.package-filter .input-group-text {
+    background: #f5fafa;
+    color: #0F9D9A;
+}
+
+.package-search-btn {
+    background: #0F9D9A;
+    color: white;
+    font-weight: 600;
+    min-height: 43px;
+}
+
+.package-search-btn:hover {
+    background: #0b8582;
+    color: white;
+}
+
+@media (max-width: 767px) {
+    .package-filter {
+        padding: 18px;
+    }
+
+    .package-filter-header h3 {
+        font-size: 21px;
+    }
 }

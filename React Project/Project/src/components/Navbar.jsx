@@ -104,7 +104,7 @@ export default function Navbar() {
                                 !access_token ? 'Login' : 'LogOut'
                             }
                         </span></NavLink>
-                        <NavLink to={'profile'}> <span><i class="bi bi-person-square colTeal"></i> {userName.toUpperCase()}</span></NavLink>
+                        <NavLink to={'profile'}> <span><i className="bi bi-person-square colTeal"></i> {userName.toUpperCase()}</span></NavLink>
                     </div>
 
                     {/* <div className="collapse navbar-collapse" id="trivoNavbarMenu">

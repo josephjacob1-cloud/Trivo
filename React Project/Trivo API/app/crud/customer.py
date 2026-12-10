@@ -1,8 +1,10 @@
 import math
 from uuid import UUID
 
+from sqlalchemy import or_, cast, Text, exists, any_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import desc, func, select
+from sqlalchemy.dialects.postgresql import ARRAY
 from app.crud.destination import get_destinations_by_ID, view_destination_images
 from app.model.packages import Package
 from app.model.user import User
@@ -42,7 +44,7 @@ async def view_package_detail_id(id:int, db:AsyncSession):
         review_data.append(r)
     b_count = await get_booking_count_pack(pack.id, db)
     destinations = []
-    for i in pack.destination_ids:
+    for i in (pack.destination_ids or []):
         d = await get_destinations_by_ID(i, db)
         imgs = await view_destination_images(d.id, db)            
         destination_data = {
@@ -97,10 +99,83 @@ async def view_package_detail_id(id:int, db:AsyncSession):
     # packages.append(items)  
     return items    
 
-async def view_package_detail(db:AsyncSession, active_only:bool=True):
+async def view_package_detail(
+    db: AsyncSession,
+    active_only: bool = True,
+    keyword: str = None,
+    destination_id: int = None,
+    category: str = None,
+    min_price: float = None,
+    max_price: float = None,
+    min_days: int = None,
+    max_days: int = None,
+    min_rating: float = None
+):
     query = select(Package)
+
+    # Customer visibility
     if active_only:
-        query = query.where(Package.active == True)
+        query = query.where(Package.active.is_(True))
+
+    # 1. Keyword search
+    if keyword and keyword.strip():
+        search = f"%{keyword.strip()}%"
+
+        destination_match = exists(
+            select(1).select_from(Destination).where(
+                Destination.id == any_(Package.destination_ids),
+                Destination.name.ilike(search)
+            )
+        )
+
+        query = query.where(
+            or_(
+                Package.name.ilike(search),
+                Package.description.ilike(search),
+                cast(Package.highlights, Text).ilike(search),
+                destination_match
+            )
+        )
+
+    # 2. Destination filter
+    if destination_id is not None:
+        query = query.where(
+            Package.destination_ids.any(destination_id)
+        )
+
+    # 3. Category filter
+    if category:
+        query = query.where(
+            func.lower(Package.category) == category.strip().lower()
+        )
+
+    # 4. Price filter
+    if min_price is not None:
+        query = query.where(Package.price >= min_price)
+
+    if max_price is not None:
+        query = query.where(Package.price <= max_price)
+
+    # 5. Duration filter
+    if min_days is not None:
+        query = query.where(Package.days >= min_days)
+
+    if max_days is not None:
+        query = query.where(Package.days <= max_days)
+
+    # 6. Minimum rating filter
+    if min_rating is not None:
+        average_rating = (
+            select(func.avg(Review.rating))
+            .where(
+                Review.package_id == Package.id,
+                Review.active.is_(True)
+            )
+            .correlate(Package)
+            .scalar_subquery()
+        )
+
+        query = query.where(average_rating >= min_rating)
 
     data= await db.execute(query)
     packs = data.scalars().all()
@@ -112,6 +187,7 @@ async def view_package_detail(db:AsyncSession, active_only:bool=True):
         rating_sum = 0
         for r in review:
             r.customer = await db.execute(select(User).where(User.id==r.user_id))
+            review = [r for r in review if r.active]
             r.customer = r.customer.scalar_one_or_none()
             rating_sum += r.rating
             r={
@@ -123,7 +199,7 @@ async def view_package_detail(db:AsyncSession, active_only:bool=True):
             review_data.append(r)
         b_count = await get_booking_count_pack(p.id, db)
         destinations = []
-        for i in p.destination_ids:
+        for i in (p.destination_ids or []):
             d = await get_destinations_by_ID(i, db)
             imgs = await view_destination_images(d.id, db)            
             destination_data = {

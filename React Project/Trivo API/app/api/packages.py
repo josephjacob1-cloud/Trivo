@@ -205,7 +205,6 @@ async def addPackages(
 
 
 
-
 @router.get("/getPackages")
 async def getPackages(db:AsyncSession=Depends(get_db), current_user: dict = Depends(
         allow_roles("agent", "consultant")

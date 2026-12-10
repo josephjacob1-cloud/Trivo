@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react'
 import UserContext from '../UserContext';
-import { getPackages, disablePackage } from '../../api/packageApi';
+import { getAllPackages, disablePackage, enablePackage } from '../../api/packageApi';
 import { useNavigate } from 'react-router-dom';
 
 export default function PackageList() {
@@ -10,32 +10,33 @@ export default function PackageList() {
   const [packages, setPackages] = useState([])
   const loadPackags = async () => {
     try {
-      const data = await getPackages()
+      const data = await getAllPackages()
       setPackages(data)
     } catch (error) {
       console.log(error)
     }
   }
-  const editPackage = (pack) =>{
+  const editPackage = (pack) => {
     userData.setSelectedPackage(pack);
     navigate('/packages/add');
   }
-  const deletePackage = async (id) => {
-    console.log(id)
-    const confirmDelete = window.confirm(
-      'Do you want to disable this package?'
-    );
+  
 
-    if (!confirmDelete) return;
+  const handleStatusChange = async (id, currentStatus) => {
     try {
-      const data = await disablePackage(id);
-      console.log("Deleted the destination")
-      loadPackags();
+      if (currentStatus) {
+        await disablePackage(id);
+      } else {
+        await enablePackage(id);
+      }
+      loadPackags()
+      
+
     } catch (error) {
-      console.log('Disable destination error:', error);
-      // setMessage(error.message);
+      console.error("Failed to update package status:", error);
     }
-  }
+  };
+
   useEffect(() => {
     loadPackags()
   }, [])
@@ -54,7 +55,7 @@ export default function PackageList() {
           <th>Price</th>
           <th>Description</th>
           {/* <th>Created On</th> */}
-          <th>Status</th>
+          {/* <th>Status</th> */}
           <th>Action</th>
         </tr>
         {packages.map((pack, index) => (
@@ -62,8 +63,8 @@ export default function PackageList() {
             key={pack.id || index} // React requires a unique key property for lists
             pack={pack}
             id={index + 1}
-            editPack = {editPackage}
-            delPack={deletePackage}
+            editPack={editPackage}            d
+            handleStatusChange={handleStatusChange}
           />
         ))}
 
@@ -71,7 +72,7 @@ export default function PackageList() {
     </div>
   )
 }
-function Details({ pack, id, editPack, delPack }) {
+function Details({ pack, id, editPack, handleStatusChange }) {
   return (<>
     <tr>
       <td>{id}</td>
@@ -84,10 +85,15 @@ function Details({ pack, id, editPack, delPack }) {
       <td>{pack.price.currency} {pack.price.original}</td>
       <td>{String(pack.description).slice(0, 20) + "..."}</td>
       {/* <td>{pack.createdDate}</td> */}
-      <td>{String(pack.status)}</td>
+      {/* <td>{String(pack.status)}</td> */}
       <td>
-        <span title='Edit' onClick={(e)=>editPack(pack)}><i class="bi bi-pencil-square text-info mx-4"></i></span>
-        <span title='Delete' onClick={(e) => delPack(pack.id)}><i class="bi bi-trash3-fill text-danger"></i></span>
+        <span title='Edit' onClick={(e) => editPack(pack)}><i class="bi bi-pencil-square text-info mx-4"></i></span>
+        {/* <span title='Delete' onClick={(e) => delPack(pack.id)}><i class="bi bi-trash3-fill text-danger"></i></span> */}
+        <input
+          type="checkbox"
+          checked={pack.status}
+          onChange={() => handleStatusChange(pack.id, pack.status)}
+        />{pack.status? 'Active' : 'Inactive'}
       </td>
     </tr>
   </>)
