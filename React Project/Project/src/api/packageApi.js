@@ -78,6 +78,10 @@ export async function updatePackage(id, formData) {
     })
 }
 
+export async function removePackage(id){
+
+}
+
 export const getPackageById = async (id) => {
     console.log("getPackageById - ", id)
     return await apiRequest(`${GET_PACKAGE_BY_ID}/${id}`, {

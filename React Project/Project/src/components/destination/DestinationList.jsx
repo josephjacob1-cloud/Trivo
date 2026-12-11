@@ -3,7 +3,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import UserContext from '../UserContext';
 import { useNavigate } from 'react-router-dom';
 // import { GET_DESTINATION, DISABLE_DESTINATION } from '../../api/api';
-import { getAllDestinations, deleteDestination } from '../../api/destinationApi';
+import { getAllDestinations, deactivateDestination, activateDestination } from '../../api/destinationApi';
 
 export default function DestinationList() {
 
@@ -15,7 +15,7 @@ export default function DestinationList() {
   // Fetch all destinations
   const getDestinations = async () => {
     try {
-      const data = await getAllDestinations();
+      const data = await getAllDestinations(false);
       setDestination(data)
     } catch (error) {
       setError(error.message);
@@ -41,6 +41,28 @@ export default function DestinationList() {
     }
 
   };
+
+  const handleStatusChange = async (id, isActive) => {
+    try {
+        if (isActive) {
+            await activateDestination(id);
+        } else {
+            await deactivateDestination(id);
+        }
+
+        setDestination(prev =>
+            prev.map(destination =>
+                destination.id === id
+                    ? { ...destination, active: isActive }
+                    : destination
+            )
+        );
+
+    } catch (error) {
+        console.error("Error updating destination status:", error);
+        alert("Unable to update destination status");
+    }
+};
 
   // Load destinations when component mounts
   useEffect(() => {
@@ -76,8 +98,8 @@ export default function DestinationList() {
               key={i}
               des={p}
               id={i + 1}
-              delDes={handleDeleteDestination}
-              setDestination={setDestination}
+              delDes={handleStatusChange}
+              // setDestination={setDestination}
             />
           ))}
         </tbody>
@@ -114,14 +136,14 @@ function Details({ des, id, delDes }) {
         {String(des.description || '').slice(0, 60)}...
       </td>
 
-      <td>
+      <td style={{width:'180px'}}>
         {/* Image */}
         <span
           role="button"
           title="Add / Modify Images"
           onClick={() => {
             userData.setDestination(des);
-            navigate('/adddestination/imageDestination');
+            navigate('/package/adddestination/imageDestination');
           }}
         >
           <i className="bi bi-image text-info mx-3"></i>
@@ -133,21 +155,27 @@ function Details({ des, id, delDes }) {
           title="Edit destination"
           onClick={() => {
             userData.setDestination(des);
-            navigate('/adddestination');
+            navigate('/package/adddestination');
           }}
         >
           <i className="bi bi-pencil-square text-info mx-3"></i>
         </span>
 
         {/* Disable destination */}
-        <span
-          role="button"
-          title="Disable destination"
-          className="text-danger"
-          onClick={() => delDes(des.id)}
-        >
-          <i className="bi bi-trash3-fill"></i>
-        </span>
+        
+
+        <label className="status-toggle">
+          <input
+            type="checkbox"
+            checked={des.active}
+            onChange={(e) =>
+              delDes(des.id, e.target.checked)
+            }
+          />
+          <span>
+            {des.active ? "Active" : "Inactive"}
+          </span>
+        </label>
 
       </td>
 

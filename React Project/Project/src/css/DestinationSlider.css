@@ -1,0 +1,150 @@
+
+.destination-slider-section {
+    width: 100%;
+    overflow: hidden;
+}
+
+.destination-swiper {
+    width: 100%;
+    height: 550px;
+}
+
+.destination-slide {
+    position: relative;
+    width: 100%;
+    height: 550px;
+    overflow: hidden;
+}
+
+.destination-slide-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.destination-slide-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.75) 0%,
+        rgba(0, 0, 0, 0.45) 45%,
+        rgba(0, 0, 0, 0.05) 100%
+    );
+}
+
+.destination-slide-content {
+    max-width: 700px;
+    padding: 40px 8%;
+    color: white;
+}
+
+.destination-location {
+    font-size: 15px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #bce8e4;
+}
+
+.destination-slide-content h1 {
+    font-size: 58px;
+    font-weight: 700;
+    margin: 15px 0 5px;
+}
+
+.destination-slide-content h3 {
+    font-size: 25px;
+    font-weight: 400;
+    margin-bottom: 20px;
+}
+
+.destination-slide-content p {
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 600px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.destination-explore-btn {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 13px 28px;
+    background-color: #0F9D9A;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.destination-explore-btn:hover {
+    background-color: #087c79;
+    color: white;
+}
+
+.destination-slider-loading {
+    height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Swiper navigation */
+.destination-swiper .swiper-button-next,
+.destination-swiper .swiper-button-prev {
+    color: white;
+}
+
+/* Pagination */
+.destination-swiper .swiper-pagination-bullet {
+    background: white;
+    opacity: 0.6;
+}
+
+.destination-swiper .swiper-pagination-bullet-active {
+    background: #0F9D9A;
+    opacity: 1;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .destination-swiper,
+    .destination-slide {
+        height: 430px;
+    }
+
+    .destination-slide-content {
+        padding: 25px;
+    }
+
+    .destination-slide-content h1 {
+        font-size: 38px;
+    }
+
+    .destination-slide-content h3 {
+        font-size: 20px;
+    }
+
+    .destination-slide-content p {
+        font-size: 14px;
+    }
+}
+.destination-swiper .swiper-slide {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.destination-swiper .swiper-slide-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.destination-swiper .swiper-slide {
+    transition: opacity 0.8s ease;
+}

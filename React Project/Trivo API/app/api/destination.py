@@ -16,8 +16,8 @@ async def addDestination(dest:DestinationCreate, db:AsyncSession=Depends(get_db)
 
 
 @router.get("/getDestination")
-async def getDestinations(db:AsyncSession=Depends(get_db)):
-    return await get_destinations(db)
+async def getDestinations(db:AsyncSession=Depends(get_db), active:bool = True):
+    return await get_destinations(db, active)
 
 @router.patch("/updateDestination/{id}")
 async def updateDestination(id:int,dest:updateDestination, db:AsyncSession=Depends(get_db)):
@@ -27,7 +27,7 @@ async def updateDestination(id:int,dest:updateDestination, db:AsyncSession=Depen
 async def disableDestination(id:int, db:AsyncSession=Depends(get_db)):
     return await disable_Destination(id, db)
 
-@router.patch("/enableDestination")
+@router.patch("/enableDestination/{id}")
 async def enableDestination(id:int, db:AsyncSession=Depends(get_db)):
     return await enable_Destination(id, db)
 

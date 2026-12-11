@@ -165,15 +165,16 @@ function App() {
               </Route>
 
               {/* Package Management */}
-              <Route path="/packages/add" element={<PackageManagement />}>
+              <Route path="/package/add" element={<PackageManagement />}>
                 <Route index element={<PackageCreate />} />
                 <Route path="packagelist" element={<PackageList />} />
                 <Route path="packagereviews" element={<PackageReviewList />} />
                 <Route path="packageapprovals" element={<PackageApprovals />} />
+                
               </Route>
 
               {/* Destination Management */}
-              <Route path="/adddestination" element={<DestinationManagement />}>
+              <Route path="/package/adddestination" element={<DestinationManagement />}>
                 <Route index element={<DestinationCreate />} />
                 <Route path="destinationlist" element={<DestinationList />} />
                 <Route path="imageDestination" element={<DestinationImages />} />

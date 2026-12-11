@@ -81,10 +81,13 @@ export default function Navbar() {
                         )}
                         {role === "agent" && (
                             <>
+                                <NavLink to="/package/add">
+                                    <span className="nav-link">Add Package</span>
+                                </NavLink>
                                 <NavLink to="/agent/allBookings">
                                     <span className="nav-link">All Bookings</span>
                                 </NavLink>
-                                 <NavLink to="/agent/users">
+                                <NavLink to="/agent/users">
                                     <span className="nav-link">Users</span>
                                 </NavLink>
                             </>

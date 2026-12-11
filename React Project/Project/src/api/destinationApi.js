@@ -1,13 +1,13 @@
 
 import { apiRequest } from "./apiClient";
-import { DISABLE_DESTINATION, DESTINATION_CATEGORY, ADD_DESTINATION, GET_DESTINATION, UPDATE_DESTINATION } from "./api";
+import { DISABLE_DESTINATION, ENABLE_DESTINATION, DESTINATION_CATEGORY, ADD_DESTINATION, GET_DESTINATION, UPDATE_DESTINATION, GET_DESTINATION_IMAGES_ID } from "./api";
 
 export async function getDestinationCategory() {
   return apiRequest(DESTINATION_CATEGORY);
 }
 
-export async function getAllDestinations() {
-  return apiRequest(GET_DESTINATION);
+export async function getAllDestinations(active=true) {
+  return apiRequest(`${GET_DESTINATION}?active=${active}`);
 }
 
 export async function getDestinationById(id) {
@@ -25,8 +25,14 @@ export async function addDestination(destination) {
 }
 
 
-export async function deleteDestination(id) {
+export async function deactivateDestination(id) {
   return apiRequest(`${DISABLE_DESTINATION}/${id}`, {
+    method: 'PATCH',
+  })
+}
+
+export async function activateDestination(id) {
+  return apiRequest(`${ENABLE_DESTINATION}/${id}`, {
     method: 'PATCH',
   })
 }
@@ -39,4 +45,9 @@ export async function updateDestination(id, destination) {
     },
     body: JSON.stringify(destination),
   });
+}
+
+export async function getDestinationImages(destinationId) {
+    return apiRequest(`${GET_DESTINATION_IMAGES_ID}/${destinationId}`
+    );
 }

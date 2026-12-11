@@ -8,7 +8,7 @@ from app.core.config import UPLOAD_DIR_PACKAGE_COVER
 from app.db.database import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.schema.packages import PackageCategoryCreate, PackageCreate, PackageUpdate
-from app.crud.packages import add_package_categories, get_package_categories, add_package, get_package, update_package, disable_package, enable_package
+from app.crud.packages import add_package_categories, get_package_categories, add_package, get_package, update_package, disable_package, enable_package, delete_package
 from app.core.upload import imageUpload
 
 import uuid
@@ -346,6 +346,9 @@ async def disablePackage(id:int, db:AsyncSession=Depends(get_db),current_user: d
 async def enablePackage(id:int, db:AsyncSession=Depends(get_db),current_user: dict = Depends(allow_roles("agent", "consultant"))):
     return await enable_package(id, db)
 
+@router.delete("/deletePackage/{id}")
+async def deletePackage(id:int, db:AsyncSession=Depends(get_db),current_user: dict = Depends(allow_roles("agent", "consultant"))):
+    return await delete_package(id, db)
 
 @router.post("/addPackageCategories")
 async def addPackageCategories(cat:PackageCategoryCreate, db:AsyncSession=Depends(get_db),current_user: dict = Depends(allow_roles("agent", "consultant"))):

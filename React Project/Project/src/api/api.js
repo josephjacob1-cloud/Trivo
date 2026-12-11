@@ -86,6 +86,7 @@ export const DESTINATION_CATEGORY = `/destination/viewDestinationCategories`;   
 export const ADD_DESTINATION = `/destination/addDestination`;
 export const GET_DESTINATION = `/destination/getDestination`;
 export const DISABLE_DESTINATION = `/destination/disableDestination`;
+export const ENABLE_DESTINATION = `/destination/enableDestination`;
 export const UPDATE_DESTINATION = `/destination/updateDestination`;
 
 

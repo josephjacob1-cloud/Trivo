@@ -53,18 +53,18 @@ class PackageUpdate(BaseModel):
     destination_ids:list[int] | None = None
     description:str | None = None
     active:bool | None = True
-    highlights:list[str]
-    itinerary:list[ItineraryDay] 
-    inclusions:list[str]
-    exclusions:list[str]
-    hotel: list[Hotel]
-    transport: list[Transport]
-    languages: list[str]
-    tourType: str
-    maxGuests: int
-    minimumAge: int
-    cancellationPolicy: str
-    coverImage:str
+    highlights:list[str] | None = None
+    itinerary:list[ItineraryDay]  | None = None
+    inclusions:list[str] | None = None
+    exclusions:list[str] | None = None
+    hotel: list[Hotel] | None = None
+    transport: list[Transport] | None = None
+    languages: list[str] | None = None
+    tourType: str | None = None
+    maxGuests: int | None = None
+    minimumAge: int | None = None
+    cancellationPolicy: str | None = None
+    coverImage: str | None = None
     reportingTime: time | None = None
 
 class PackageCategoryCreate(BaseModel):

@@ -3,15 +3,16 @@ import image1 from '../assets/slider/image1.jpg'
 import image2 from '../assets/slider/image2.jpg'
 import image3 from '../assets/slider/image3.jpg'
 
-import Effel from '../assets/places/eiffel-tower-paris.jpg'
-import Burj from '../assets/places/burj-khalifa-exterior.jpg'
-import Taj from '../assets/places/taj-mahal.jpg'
-import Opera from '../assets/places/sydney-opera-house-harbour-bridge.jpg'
-import Everest from '../assets/places/mount-everest.jpg'
+// import Effel from '../assets/places/eiffel-tower-paris.jpg'
+// import Burj from '../assets/places/burj-khalifa-exterior.jpg'
+// import Taj from '../assets/places/taj-mahal.jpg'
+// import Opera from '../assets/places/sydney-opera-house-harbour-bridge.jpg'
+// import Everest from '../assets/places/mount-everest.jpg'
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { getLatestPackagesAndReviews } from '../api/packageApi'
 import { BASE_URL } from '../api/api'
+import DestinationSlider from './destination/DestinationSlider'
 
 export default function Home() {
     const navigate = useNavigate()
@@ -44,51 +45,9 @@ export default function Home() {
     };
     return (<>
         <div>
-            <div id="simpleSlider" className="carousel slide" data-bs-ride="carousel">
-
-                {/* Images Container */}
-                <div className="carousel-inner">
-
-                    {/* Slide 1 */}
-                    <div className="carousel-item active">
-                        <img
-                            src={image1}
-                            className="d-block w-100"
-                            alt="Beach"
-                        />
-                    </div>
-
-                    {/* Slide 2 */}
-                    <div className="carousel-item">
-                        <img
-                            src={image2}
-                            className="d-block w-100"
-                            alt="Mountains"
-                        />
-                    </div>
-
-                    {/* Slide 3 */}
-                    <div className="carousel-item">
-                        <img
-                            src={image3}
-                            className="d-block w-100"
-                            alt="City"
-                        />
-                    </div>
-
-                </div>
-
-                {/* Left Arrow */}
-                <button className="carousel-control-prev" type="button" data-bs-target="#simpleSlider" data-bs-slide="prev">
-                    <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-                </button>
-
-                {/* Right Arrow */}
-                <button className="carousel-control-next" type="button" data-bs-target="#simpleSlider" data-bs-slide="next">
-                    <span className="carousel-control-next-icon" aria-hidden="true"></span>
-                </button>
-
-            </div>
+          <div>
+            <DestinationSlider />
+          </div>
             <div className='container '>
                 <div className='row'>
                     {

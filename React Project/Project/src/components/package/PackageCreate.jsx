@@ -80,11 +80,12 @@ export default function PackageCreate() {
     }
 
   };
-  const handleSaveAsPackage = async => {
-    setMode("add");
-    handleAddPackage();
+  const handleSaveAsPackage = async (m = "add") => {
+    setMode(m);
+    console.log("--------------------------------------mode in save as  = ", mode, m)
+    handleAddPackage(m);
   }
-  const handleAddPackage = async () => {
+  const handleAddPackage = async (m) => {
     const formData = new FormData()
     formData.append("name", name);
     formData.append("days", days);
@@ -119,8 +120,28 @@ export default function PackageCreate() {
     //   formData.append("image", coverImage);
     // }
     // Append image only if the user selects a new image
-    if (coverImage instanceof File) {
-      formData.append("image", coverImage);
+    // Handle package cover image
+    let imageFile = coverImage;
+
+    // Save As New: reuse the existing server image
+    if (!(imageFile instanceof File) && m === "add" && previewImage) {
+      const response = await fetch(previewImage);
+
+      if (!response.ok) {
+        throw new Error("Unable to load existing package image");
+      }
+
+      const blob = await response.blob();
+
+      imageFile = new File(
+        [blob],
+        "package-cover.jpg",
+        { type: blob.type || "image/jpeg" }
+      );
+    }
+
+    if (imageFile instanceof File) {
+      formData.append("image", imageFile);
     }
 
     formData.append("itinerary", JSON.stringify(itinerary));
@@ -137,26 +158,28 @@ export default function PackageCreate() {
     for (const [key, value] of formData.entries()) {
       console.log(key, value);
     }
-    if (!validateForm()) {
+    if (!validateForm(m)) {
       return;
     }
     try {
       let data;
-      if (mode == "edit") {
+      console.log("modee = ", mode)
+      if (m == "edit") {
         data = await updatePackage(packid, formData)
       } else {
         data = await addPackage(formData);
       }
       console.log(mode, " = package added:- " + data)
       window.alert(
-        `Package ${mode === 'edit' ? 'updated' : 'added'} successfully`
+        `Package ${m === "edit" ? "updated" : "added"} successfully`
       );
-      navigate('/packages/add/packagelist');
+
+      navigate('/package/add/packagelist');
     } catch (error) {
       console.log(error)
     }
   }
-  const validateForm = () => {
+  const validateForm = (m) => {
 
     if (!name.trim()) {
       alert("Please enter package name");
@@ -188,7 +211,7 @@ export default function PackageCreate() {
       return false;
     }
 
-    if (!coverImage) {
+    if (m === "add" && !coverImage && !previewImage) {
       alert("Please select package cover image");
       return false;
     }
@@ -482,7 +505,8 @@ export default function PackageCreate() {
             </label>
             <input
               type="time"
-              value={reportingTime}
+              className="form-control"
+              value={reportingTime || ""}
               onChange={(e) => setReportingTime(e.target.value)}
             />
 
@@ -640,9 +664,20 @@ export default function PackageCreate() {
             />
           </div>
           <div className='mb-2 '>
-            <button className='btn btn-primary bgTeal' onClick={(e) => handleAddPackage()}>{mode == "edit" ? 'Update Package' : 'Add Package'}</button>
-            <button className='btn btn-primary bgTeal m-1' onClick={(e) => handleSaveAsPackage()}
-              style={{ display: mode == "edit" ? 'block' : 'none' }}>Save As New Package</button>
+            <button
+              className="btn btn-primary bgTeal"
+              onClick={() => handleAddPackage(mode)}
+            >
+              {mode === "edit" ? "Update Package" : "Add Package"}
+            </button>
+
+            <button
+              className="btn btn-primary bgTeal m-1"
+              onClick={() => handleAddPackage("add")}
+              style={{ display: mode === "edit" ? "block" : "none" }}
+            >
+              Save As New Package
+            </button>
           </div>
         </div>
 

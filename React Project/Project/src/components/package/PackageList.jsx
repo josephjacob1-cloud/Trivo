@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react'
 import UserContext from '../UserContext';
-import { getAllPackages, disablePackage, enablePackage } from '../../api/packageApi';
+import { getAllPackages, disablePackage, enablePackage, removePackage } from '../../api/packageApi';
 import { useNavigate } from 'react-router-dom';
 
 export default function PackageList() {
@@ -18,9 +18,9 @@ export default function PackageList() {
   }
   const editPackage = (pack) => {
     userData.setSelectedPackage(pack);
-    navigate('/packages/add');
+    navigate('/package/add');
   }
-  
+
 
   const handleStatusChange = async (id, currentStatus) => {
     try {
@@ -30,12 +30,28 @@ export default function PackageList() {
         await enablePackage(id);
       }
       loadPackags()
-      
+
 
     } catch (error) {
       console.error("Failed to update package status:", error);
     }
   };
+  const handleRemove = async (id) => {
+    console.log(id)
+    const confirmDelete = window.confirm(
+      'Do you want to remove this package permenently?'
+    );
+
+    if (!confirmDelete) return;
+    try {
+      const data = await removePackage(id);
+      console.log("package removed")
+      loadPackags();
+    } catch (error) {
+      console.log('Disable destination error:', error);
+      // setMessage(error.message);
+    }
+  }
 
   useEffect(() => {
     loadPackags()
@@ -51,7 +67,7 @@ export default function PackageList() {
           <th>City</th>
           <th>Country</th>
           <th>Category</th>
-          <th>Duration</th>
+          <th>Days</th>
           <th>Price</th>
           <th>Description</th>
           {/* <th>Created On</th> */}
@@ -63,8 +79,9 @@ export default function PackageList() {
             key={pack.id || index} // React requires a unique key property for lists
             pack={pack}
             id={index + 1}
-            editPack={editPackage}            d
+            editPack={editPackage}
             handleStatusChange={handleStatusChange}
+            remove={handleRemove}
           />
         ))}
 
@@ -72,7 +89,7 @@ export default function PackageList() {
     </div>
   )
 }
-function Details({ pack, id, editPack, handleStatusChange }) {
+function Details({ pack, id, editPack, handleStatusChange, remove }) {
   return (<>
     <tr>
       <td>{id}</td>
@@ -93,7 +110,8 @@ function Details({ pack, id, editPack, handleStatusChange }) {
           type="checkbox"
           checked={pack.status}
           onChange={() => handleStatusChange(pack.id, pack.status)}
-        />{pack.status? 'Active' : 'Inactive'}
+        />{pack.status ? 'Active' : 'Inactive'}
+        <span title='Edit' onClick={(e) => remove(pack.id)}><i class="bi bi-trash text-danger mx-4">Remove</i></span>
       </td>
     </tr>
   </>)

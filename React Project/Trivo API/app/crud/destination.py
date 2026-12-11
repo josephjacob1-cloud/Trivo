@@ -12,8 +12,11 @@ async def add_destination(dest:DestinationCreate,db:AsyncSession):
     await db.refresh(new_dest)
     return new_dest
 
-async def get_destinations(db:AsyncSession):
-    destinations = await db.execute(select(Destination, Category).join(Category, Destination.category_id==Category.id).where(Destination.active.is_(True)))
+async def get_destinations(db:AsyncSession, active:bool = True):
+    if active:
+        destinations = await db.execute(select(Destination, Category).join(Category, Destination.category_id==Category.id).where(Destination.active.is_(True)))
+    else:
+       destinations = await db.execute(select(Destination, Category).join(Category, Destination.category_id==Category.id)) 
     dest = destinations.all()
     result = []
     for d, c in dest:
@@ -25,7 +28,8 @@ async def get_destinations(db:AsyncSession):
             "city":d.city,
             "category_id" : d.category_id,
             "category":c.name,
-            "description":d.description
+            "description":d.description,
+            "active":d.active
         }
         result.append(point)
     return result
