@@ -34,6 +34,7 @@ export const GET_PACKAGE_REVIEW_BY_ID = `/customer/getReviewByPackageID`
 export const GET_PACKAGE_REVIEW_BY_USER_ID = `/customer/getReviewByPackageAndUserID`
 export const DELETE_REVIEW_BY_ID = `/customer/deleteReview`
 export const UPDATE_REVIEW = `/customer/updateReview`
+export const DELETE_PACKAGE = `/packages/deletePackage`
 
 export const ACTIVATE_REVIEW = `/customer/activateReview`
 export const DEACTIVATE_REVIEW = `/customer/deactivateReview`
