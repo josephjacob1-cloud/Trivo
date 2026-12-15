@@ -120,13 +120,16 @@ export default function PackageView() {
                                 {pack.cancellationPolicy}
                             </p>
                             <p>
-                                <button className="btn btn-primary w-100 bgTeal mb-3 fw-bold " onClick={() => navigate(`/customer/booking/${pack.id}`)}>Book Now</button>
+                                <button className="btn btn-primary w-100 bgTeal mb-3 fw-bold " onClick={() => navigate(`/customer/booking/${pack.id}`)}
+                                  disabled={role !== "customer"}
+                                    >Book Now</button>
 
                                 <button className="btn btn-white w-100 btn-outline-primary fw-bold " 
                                 onClick={(e)=>{
                                     userData.setSelectedPackage(pack),
                                     navigate("/contact")
                                 }}
+                                disabled={role !== "customer"}
                                 >Enquire Now</button>
                             </p>
 

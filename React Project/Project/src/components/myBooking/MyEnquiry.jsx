@@ -1,17 +1,23 @@
 
 import React, { useEffect, useState } from 'react';
 import '../../css/style.css';
-import { getEnquiries, updateEnqury } from '../../api/agentApi';
+import { getEnquiries, getEnquiriesById, updateEnqury } from '../../api/agentApi';
 
 export default function MyEnquiry() {
   const [enquiry, setEnquiry] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editAction, setEditAction] = useState('');
   const [saving, setSaving] = useState(false);
-
+  const role = localStorage.getItem("role")
+  const id = localStorage.getItem("userID")
   const loadEnquiries = async () => {
     try {
-      const data = await getEnquiries();
+      let data
+      if (role !== "customer")
+        data = await getEnquiries();
+      else {
+        data = await getEnquiriesById(id);
+      }
       setEnquiry(data);
     } catch (error) {
       console.log(error);
@@ -62,9 +68,11 @@ export default function MyEnquiry() {
             <tr>
               <th>No</th>
               <th>Subject</th>
-              <th>User</th>
-              <th>Email</th>
-              <th>Phone</th>
+              {role !== 'customer' && (<>
+                <th>User</th>
+                <th>Email</th>
+                <th>Phone</th></>
+              )}
               <th>Related To</th>
               <th>Message</th>
               <th>Action</th>
@@ -76,11 +84,14 @@ export default function MyEnquiry() {
               <tr key={e.id}>
                 <td>{i + 1}</td>
                 <td>{e.subject}</td>
-                <td>{e.name}</td>
-                <td className='normalText'><a href={`mailto:${e.email}`} >{e.email}</a></td>
-                <td><a href={`tel:${e.phone}`}>{e.phone}</a></td>
-               <td>{e.package_name}</td>
-                <td>{e.message}</td>                
+                {role !== 'customer' && (<>
+                  <td>{e.name}</td>
+                  <td className='normalText'><a href={`mailto:${e.email}`} >{e.email}</a></td>
+                  <td><a href={`tel:${e.phone}`}>{e.phone}</a></td>
+                </>
+                )}
+                <td>{e.package_name}</td>
+                <td>{e.message}</td>
                 <td>
                   {editingId === e.id ? (
                     <div style={{
@@ -90,7 +101,7 @@ export default function MyEnquiry() {
                     }}>
                       <textarea style={{ resize: 'none' }}
                         type="text"
-                        value={editAction}
+                        value={editAction}                        
                         onChange={(event) =>
                           setEditAction(event.target.value)
                         }
@@ -120,15 +131,16 @@ export default function MyEnquiry() {
                       style={{
                         cursor: 'pointer',
                         borderBottom: '1px dashed gray',
-                        fontSize:'12px',
-                        border:'none',
-                        background:'none',
-                        resize:'none'
+                        fontSize: '12px',
+                        border: 'none',
+                        background: 'none',
+                        resize: 'none'
                       }}
                       title="Click to edit"
                       value={e.action}
+                      disabled= {role === 'customer'}
                     >
-                      
+
                     </textarea>
                   )}
                 </td>

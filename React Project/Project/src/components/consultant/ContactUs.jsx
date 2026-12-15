@@ -13,10 +13,12 @@ const ContactUs = () => {
   const [serverMessage, setServerMessage] = useState("");
   const userData = useContext(UserContext);
   const [pack, setPack] = useState(userData.selectedPackage)
+  const [package_id, setPackage_id] = useState(null)
   const handleSubmit = async (e) => {
     e.preventDefault()
     console.log("Form submitted");
-    const params = { name, email, phone, subject, message, "package_id": pack ? pack.id : none }
+    setPackage_id(pack ? pack.id : null)
+    const params = { name, email, phone, subject, message, package_id }
     console.log("Contact form data:", params);
     try {
       const data = await submitContact(params);

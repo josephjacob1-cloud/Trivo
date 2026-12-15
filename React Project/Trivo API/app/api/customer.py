@@ -3,7 +3,7 @@ from uuid import UUID
 from app.core.OAuth import verify_token
 from app.core.config import USER_CUSTOMER, USER_AGENT
 from app.db.database import get_db
-from app.crud.customer import book_package,cancel_package, block_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id, get_my_booking_by_id, unblock_package, get_review_package_and_user_id, activate_review, deactivate_review,  get_latest_packages_reviews, get_enquiries, update_enquiry
+from app.crud.customer import book_package,cancel_package, block_package, view_customer_package, get_my_booking, add_contact_us, add_review, get_all_review, get_review_package_id, update_review, delete_review, view_package_detail, view_package_detail_id, get_my_booking_by_id, unblock_package, get_review_package_and_user_id, activate_review, deactivate_review,  get_latest_packages_reviews, get_enquiries, update_enquiry, get_enquiriesByID
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.schema.customer import BookingCreate, ContactUsCreate, ContactUsUpdateAction, PackageReviewCreate, PackageReviewUpdate
 from app.core.OAuth import allow_roles
@@ -113,6 +113,10 @@ async def contactUs(contact:ContactUsCreate, db:AsyncSession=Depends(get_db)):
 @router.get("/getenquiries")
 async def getEnquiries(db:AsyncSession=Depends(get_db)):
      return await get_enquiries(db)
+
+@router.get("/getEnquiriesByID/{id}")
+async def getEnquiriesByID(id:UUID, db:AsyncSession=Depends(get_db)):
+     return await get_enquiriesByID(id, db)
 
 @router.patch("/updateEnquiry/{id}")
 async def updateEnquiry(id:UUID, update:ContactUsUpdateAction, db:AsyncSession=Depends(get_db)):

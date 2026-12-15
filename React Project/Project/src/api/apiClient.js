@@ -5,14 +5,7 @@ const API_BASE_URL =
 
 export async function apiRequest(endpoint, options = {}) {
     console.log("API CALL:", endpoint);
-    // const logoutUser = () => {
-    //     localStorage.removeItem("access_token");
-    //     localStorage.removeItem("token_type");
-    //     localStorage.removeItem("name");
-    //     localStorage.removeItem("role");
-    //     localStorage.removeItem("userID");
-    //     window.location.href = "/login";
-    // };
+    
     try {
         const isFormData = options.body instanceof FormData;
 

@@ -390,7 +390,7 @@ async def add_contact_us(data: ContactUsCreate, db:AsyncSession):
     return new_contact
 
 async def get_enquiries(db:AsyncSession):
-    enq = await db.execute(select(ContactUs, Package).join(Package, ContactUs.package_id==Package.id)
+    enq = await db.execute(select(ContactUs, Package).outerjoin(Package, ContactUs.package_id==Package.id)
                            .order_by(
                                desc(ContactUs.modified_at)
                            ))
@@ -406,7 +406,35 @@ async def get_enquiries(db:AsyncSession):
             "message":c.message,
             "action":c.action,
             "package_id":c.package_id,
-            "package_name":p.name
+            "package_name": p.name if p else None   
+        }
+        result.append(item)
+    return result
+
+async def get_enquiriesByID(id:UUID, db:AsyncSession):
+    user = await db.execute(select(User).where(User.id == id))
+    userData = user.scalar_one_or_none()
+    if not userData:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enquiries not found") 
+    
+    enq = await db.execute(select(ContactUs, Package).outerjoin(Package, ContactUs.package_id==Package.id)
+                           .where(ContactUs.email == userData.email)
+                           .order_by(
+                               desc(ContactUs.modified_at)
+                           ))
+    enquiries = enq.all()
+    result = []
+    for c,p in enquiries:
+        item = {
+            "id":c.id,
+            "subject":c.subject,
+    #         # "name":c.name,
+    #         # "email":c.email,
+    #         # "phone":c.phone,
+            "message":c.message,
+            "action":c.action,
+            "package_id":c.package_id,
+            "package_name": p.name if p else None
         }
         result.append(item)
     return result

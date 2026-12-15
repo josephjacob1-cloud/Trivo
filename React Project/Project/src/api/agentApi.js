@@ -1,8 +1,12 @@
 import { apiRequest } from "./apiClient";
-import { GET_ENQUIRIES, UPDATE_ENQUIRIES_ACTION } from "./api";
+import { GET_ENQUIRIES, GET_ENQUIRIES_ID, UPDATE_ENQUIRIES_ACTION } from "./api";
 
 export async function getEnquiries() {
     return apiRequest(GET_ENQUIRIES);
+}
+
+export async function getEnquiriesById(id) {
+    return apiRequest(`${GET_ENQUIRIES_ID}/${id}`);
 }
 
 export async function updateEnqury(id, action) {
