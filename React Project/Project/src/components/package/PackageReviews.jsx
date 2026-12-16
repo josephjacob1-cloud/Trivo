@@ -1,81 +1,136 @@
-// import {deletePackageReviewId} from " ../../api/packageApi";
-export default function PackageViewReviews({ reviews, rating, totalReviews, edit = null, deleteReview }) {
 
-    
+export default function PackageViewReviews({
+    reviews = [],
+    rating = 0,
+    totalReviews = 0,
+    edit = null,
+    deleteReview
+}) {
+    const averageRating = Number(rating) || 0;
+
+    const formatDate = (date) => {
+        if (!date) return "";
+        const parsedDate = new Date(date);
+
+        return Number.isNaN(parsedDate.getTime())
+            ? ""
+            : parsedDate.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+    };
+
     return (
-        <div className="mt-5 mb-5" id="reviews">
+        <section className="trv-reviews-section" id="reviews">
 
-            <h4 className="fw-bold mb-4">{edit ? "Your" : "Customer"} Reviews</h4>
+            <div className="trv-reviews-heading">
+                <span className="trv-section-eyebrow">TRAVELLER EXPERIENCES</span>
+                <h3>{edit ? "Your Reviews" : "Customer Reviews"}</h3>
+                <p>See what travellers say about this experience.</p>
+            </div>
 
-            {reviews && reviews.length > 0 ? (
+            {reviews.length > 0 ? (
                 <>
-                    <div className="mb-4">
-                        <span className="fs-3 fw-bold">
-                            {Number(rating || 0).toFixed(1)}
-                        </span>
+                    {/* Rating summary */}
+                    <div className="trv-rating-summary">
+                        <div className="trv-average-rating">
+                            <strong>{averageRating.toFixed(1)}</strong>
+                            <div className="trv-rating-stars">
+                                {"★".repeat(Math.max(0, Math.min(5, Math.round(averageRating))))}
+                                {"☆".repeat(5 - Math.max(0, Math.min(5, Math.round(averageRating))))}
+                            </div>
+                            <span>Overall Rating</span>
+                        </div>
 
-                        <span className="text-warning ms-2 fs-5">
-                            {"★".repeat(Math.round(rating || 0))}
-                        </span>
+                        <div className="trv-rating-divider"></div>
 
-                        <span className="text-secondary ms-2">
-                            ({totalReviews} Reviews)
-                        </span>
+                        <div className="trv-rating-total">
+                            <strong>{totalReviews ?? reviews.length}</strong>
+                            <span>Traveller Reviews</span>
+                        </div>
                     </div>
 
-                    <div className="row">
-                        {reviews.map((item, index) => (
-                            <div className="col-md-6 mb-3" key={index}>
-                                <div className="border rounded p-3 h-100">
+                    {/* Individual reviews */}
+                    <div className="trv-reviews-grid">
+                        {reviews.map((item, index) => {
+                            const itemRating = Math.max(
+                                0,
+                                Math.min(5, Number(item.rating) || 0)
+                            );
 
-                                    <div className="d-flex justify-content-between">
-                                        <strong>{item.user}</strong>
+                            const initials = (item.user || "Traveller")
+                                .trim()
+                                .split(/\s+/)
+                                .slice(0, 2)
+                                .map((word) => word[0])
+                                .join("")
+                                .toUpperCase();
 
-                                        <span className="text-warning">
-                                            {"★".repeat(item.rating)}
-                                            {"☆".repeat(5 - item.rating)}
-                                        </span>
+                            return (
+                                <article
+                                    className="trv-review-item"
+                                    key={item.id ?? index}
+                                >
+                                    <div className="trv-review-top">
+                                        <div className="trv-review-user">
+                                            <div className="trv-review-avatar">
+                                                {initials}
+                                            </div>
+
+                                            <div>
+                                                <h5>{item.user || "Traveller"}</h5>
+                                                <span>{formatDate(item.created_at)}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="trv-review-stars">
+                                            {"★".repeat(itemRating)}
+                                            {"☆".repeat(5 - itemRating)}
+                                        </div>
                                     </div>
 
-                                    <p className="mt-3 mb-2">
+                                    <p className="trv-review-text">
                                         {item.review || "No written comment"}
                                     </p>
 
+                                    {edit && (
+                                        <div className="trv-review-actions">
+                                            <button
+                                                type="button"
+                                                className="trv-review-edit"
+                                                title="Edit review"
+                                                onClick={() => edit(item)}
+                                            >
+                                                <i className="bi bi-pencil-square"></i>
+                                                Edit
+                                            </button>
 
-                                    <div className="d-flex justify-content-between align-items-center">
-
-                                        <small className="text-secondary">
-                                            {item.created_at
-                                                ? new Date(item.created_at).toLocaleDateString()
-                                                : ""}
-                                        </small>
-                                        <span className="" style={{display: edit ? "block" : "none"}}>
-                                            <span title='Edit' onClick={(e) => {
-                                                edit(item);
-                                            }}>
-                                                <i className="bi bi-pencil-square text-info m-2"></i>
-                                            </span>
-                                            <span title='Delete'  onClick={(e)=>deleteReview(item.id)}><i className="bi bi-trash3-fill text-danger"></i></span>
-                                        </span>
-
-                                    </div>
-
-
-                                </div>
-                            </div>
-                        ))}
+                                            <button
+                                                type="button"
+                                                className="trv-review-delete"
+                                                title="Delete review"
+                                                onClick={() => deleteReview?.(item.id)}
+                                            >
+                                                <i className="bi bi-trash3"></i>
+                                                Delete
+                                            </button>
+                                        </div>
+                                    )}
+                                </article>
+                            );
+                        })}
                     </div>
                 </>
             ) : (
-                <div className="text-center border rounded p-5">
-                    <i className="bi bi-chat-square-text fs-1 text-secondary"></i>
-
-                    <p className="mt-3 mb-0 text-secondary">
-                        No reviews yet. Be the first to share your experience!
-                    </p>
+                <div className="trv-no-reviews">
+                    <div className="trv-no-reviews-icon">
+                        <i className="bi bi-chat-square-text"></i>
+                    </div>
+                    <h5>No reviews yet</h5>
+                    <p>Be the first to share your experience!</p>
                 </div>
             )}
-
-        </div>
+        </section>
     );
 }

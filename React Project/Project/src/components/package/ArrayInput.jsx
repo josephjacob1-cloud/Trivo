@@ -1,6 +1,6 @@
 
-import React, { useState } from 'react';
-import '../../css/style.css'
+import React, { useState } from "react";
+import "../../css/style2.css";
 
 export default function ArrayInput({
     label,
@@ -8,17 +8,16 @@ export default function ArrayInput({
     setItems,
     placeholder = "Enter an item..."
 }) {
-
     const [input, setInput] = useState("");
 
-    // Add new item
     const handleAdd = () => {
         const value = input.trim();
 
         if (!value) return;
 
         const exists = (items || []).some(
-            item => item.toLowerCase() === value.toLowerCase()
+            item =>
+                item.toLowerCase() === value.toLowerCase()
         );
 
         if (exists) {
@@ -37,18 +36,22 @@ export default function ArrayInput({
     };
 
     return (
-        <div className="mb-3">
+        <div className="trv-array-input">
 
-            <label className="form-label fw-bold">
-                {label}
-            </label>
+            <div className="trv-array-heading">
+                <label className="trv-form-label">
+                    {label}
+                </label>
 
-            {/* Input and Add button */}
-            <div className="input-group mb-2">
+                <span className="trv-array-count">
+                    {items.length} added
+                </span>
+            </div>
 
+            <div className="trv-array-entry">
                 <input
                     type="text"
-                    className="form-control"
+                    className="trv-form-control"
                     placeholder={placeholder}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -62,44 +65,40 @@ export default function ArrayInput({
 
                 <button
                     type="button"
-                    className="btn btn-primary bgTeal"
+                    className="trv-array-add"
                     onClick={handleAdd}
                     disabled={!input.trim()}
                 >
-                    <i className="bi bi-plus-lg me-1"></i>
+                    <i className="bi bi-plus-lg"></i>
                     Add
                 </button>
-
             </div>
 
-            {/* Display added items */}
-            <div className="d-flex flex-wrap gap-2">
+            <div className="trv-array-items">
+                {items.length > 0 ? (
+                    items.map((item, index) => (
+                        <span
+                            key={`${item}-${index}`}
+                            className="trv-array-tag"
+                        >
+                            <span>{item}</span>
 
-                {items.map((item, index) => (
-
-                    <span
-                        key={`${item}-${index}`}
-                        className="badge bg-light text-dark border p-2 d-flex align-items-center"
-                    >
-                        {item}
-
-                        <button
-                            type="button"
-                            className="btn-close ms-2 "
-                            style={{ fontSize: "9px" }}
-                            onClick={() => handleRemove(index)}
-                            aria-label={`Remove ${item}`}
-                        />
-
-                    </span>
-
-                ))}
-
+                            <button
+                                type="button"
+                                onClick={() => handleRemove(index)}
+                                aria-label={`Remove ${item}`}
+                                title={`Remove ${item}`}
+                            >
+                                <i className="bi bi-x"></i>
+                            </button>
+                        </span>
+                    ))
+                ) : (
+                    <p className="trv-array-empty">
+                        No items added yet.
+                    </p>
+                )}
             </div>
-
-            <small className="text-muted">
-                {items.length} item(s) added
-            </small>
 
         </div>
     );

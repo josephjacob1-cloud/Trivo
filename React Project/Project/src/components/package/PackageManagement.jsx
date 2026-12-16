@@ -1,34 +1,76 @@
-import React from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import '../../css/style.css'
+
+import React from "react";
+import { NavLink, Outlet } from "react-router-dom";
+
+import "../../css/style2.css";
 
 export default function PackageManagement() {
-    return (
+  const tabs = [
+    { label: "Create Package", path: "", end: true, icon: "bi-plus-circle" },
+    { label: "Package List", path: "packagelist", icon: "bi-list-ul" },
+    { label: "Reviews", path: "packagereviews", icon: "bi-star" }
+  ];
+
+  return (
+    <div className="trv-package-management">
+
+      <div className="trv-package-header">
         <div>
+          <span className="trv-package-eyebrow">
+            TRIVO WORLD / MANAGEMENT
+          </span>
 
-            <div>
-                {/* Make sure subNav itself allows items to sit side-by-side */}
-                <div className="subNav" style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                    <NavLink to={'/packages'} end replace="true"><span><i class="bi bi-arrow-left-square-fill colTeal me-2"></i>Back</span></NavLink>
+          <h2>Package Management</h2>
 
-                    <NavLink to={''} end><span>Create Package</span></NavLink>
-                    <NavLink to={'packagelist'} ><span>Package List</span></NavLink>
-                    <NavLink to={'packagereviews'} ><span>Reviews</span></NavLink>
-                    {/* <NavLink to={'packageapprovals'} replace="true"><span>Approvals</span></NavLink> */}
-
-
-                    <div className="ms-auto" style={{ marginLeft: 'auto' }}>
-                        <NavLink to={'/package/adddestination'} replace="true" className='text-decoration-none'>
-                            <span className='text-success fw-bold'>+ Add Destination</span>
-                        </NavLink>
-                    </div>
-                </div>
-
-
-            </div>
-
-
-            <Outlet />
+          <p>
+            Create and manage tour packages, destinations and customer reviews.
+          </p>
         </div>
-    )
+
+        <NavLink
+          to="/package/adddestination"
+          replace
+          className="trv-add-destination"
+        >
+          <i className="bi bi-geo-alt"></i>
+          <span>Add Destination</span>
+          <i className="bi bi-plus-lg"></i>
+        </NavLink>
+      </div>
+
+      <div className="trv-package-navigation">
+
+        <NavLink
+          to="/packages"
+          end
+          replace
+          className="trv-package-back"
+        >
+          <i className="bi bi-arrow-left"></i>
+          <span>Back to Packages</span>
+        </NavLink>
+
+        <div className="trv-package-tabs">
+          {tabs.map((tab) => (
+            <NavLink
+              key={tab.path}
+              to={tab.path}
+              end={tab.end}
+              className={({ isActive }) =>
+                `trv-package-tab ${isActive ? "active" : ""}`
+              }
+            >
+              <i className={`bi ${tab.icon}`}></i>
+              <span>{tab.label}</span>
+            </NavLink>
+          ))}
+        </div>
+      </div>
+
+      <div className="trv-package-content">
+        <Outlet />
+      </div>
+
+    </div>
+  );
 }

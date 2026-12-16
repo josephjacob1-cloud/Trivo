@@ -1,7 +1,8 @@
 
 import React from "react";
+import "../../css/style2.css";
 
-export default function TransportInput({ transport, setTransport }) {
+export default function TransportInput({ transport = [], setTransport }) {
 
     const addTransport = () => {
         setTransport(prev => [
@@ -32,143 +33,155 @@ export default function TransportInput({ transport, setTransport }) {
     };
 
     return (
-        <div className="mt-3">
+        <div className="trv-transport-form">
 
-            <div className="d-flex justify-content-between align-items-center mb-2">
-                <h6 className="mb-0">Transport Details</h6>
+            <div className="trv-transport-heading">
+                <div>
+                    <h6>Transport Details</h6>
+                    <p>Specify the transportation arrangements included in this package.</p>
+                </div>
 
-                <button
-                    type="button"
-                    className="btn btn-sm btn-outline-primary"
-                    onClick={addTransport}
-                >
-                    + Add Transport
-                </button>
+                <span className="trv-transport-count">
+                    {transport.length} Added
+                </span>
             </div>
 
-            <div
-                style={{
-                    maxHeight: "300px",
-                    overflowY: "auto",
-                    overflowX: "hidden",
-                    paddingRight: "10px"
-                }}
-            >
+            <div className="trv-transport-list">
 
-                {transport.map((item, index) => (
+                {transport.length > 0 ? (
+                    transport.map((item, index) => (
+                        <div
+                            className="trv-transport-entry"
+                            key={index}
+                        >
 
-                    <div
-                        className="border rounded p-3 mb-2"
-                        key={index}
-                    >
+                            <div className="trv-transport-entry-heading">
+                                <div className="trv-transport-title">
+                                    <span className="trv-transport-number">
+                                        {String(index + 1).padStart(2, "0")}
+                                    </span>
 
-                        <div className="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <h6>Transport {index + 1}</h6>
+                                        <span>Transportation option</span>
+                                    </div>
+                                </div>
 
-                            <small className="fw-semibold">
-                                Transport {index + 1}
-                            </small>
+                                <button
+                                    type="button"
+                                    className="trv-transport-remove"
+                                    onClick={() => removeTransport(index)}
+                                    aria-label={`Remove transport ${index + 1}`}
+                                >
+                                    <i className="bi bi-trash3"></i>
+                                    Remove
+                                </button>
+                            </div>
 
-                            <button
-                                type="button"
-                                className="btn btn-sm btn-outline-danger py-0"
-                                onClick={() => removeTransport(index)}
-                            >
-                                Remove
-                            </button>
+                            <div className="trv-form-group">
+                                <label className="trv-form-label">
+                                    Transport Type
+                                </label>
+
+                                <input
+                                    type="text"
+                                    className="trv-form-control"
+                                    placeholder="e.g. Luxury Tourist Coach"
+                                    value={item.type || ""}
+                                    onChange={e =>
+                                        updateTransport(
+                                            index,
+                                            "type",
+                                            e.target.value
+                                        )
+                                    }
+                                />
+                            </div>
+
+                            <div className="trv-transport-options">
+                                <span className="trv-transport-options-label">
+                                    Available Services
+                                </span>
+
+                                <div className="trv-transport-checkboxes">
+
+                                    <label className="trv-transport-checkbox">
+                                        <input
+                                            type="checkbox"
+                                            checked={!!item.pickup}
+                                            onChange={e =>
+                                                updateTransport(
+                                                    index,
+                                                    "pickup",
+                                                    e.target.checked
+                                                )
+                                            }
+                                        />
+                                        <span className="trv-transport-checkmark">
+                                            <i className="bi bi-check"></i>
+                                        </span>
+                                        <span>Pickup</span>
+                                    </label>
+
+                                    <label className="trv-transport-checkbox">
+                                        <input
+                                            type="checkbox"
+                                            checked={!!item.drop}
+                                            onChange={e =>
+                                                updateTransport(
+                                                    index,
+                                                    "drop",
+                                                    e.target.checked
+                                                )
+                                            }
+                                        />
+                                        <span className="trv-transport-checkmark">
+                                            <i className="bi bi-check"></i>
+                                        </span>
+                                        <span>Drop</span>
+                                    </label>
+
+                                    <label className="trv-transport-checkbox">
+                                        <input
+                                            type="checkbox"
+                                            checked={!!item.airportTransfer}
+                                            onChange={e =>
+                                                updateTransport(
+                                                    index,
+                                                    "airportTransfer",
+                                                    e.target.checked
+                                                )
+                                            }
+                                        />
+                                        <span className="trv-transport-checkmark">
+                                            <i className="bi bi-check"></i>
+                                        </span>
+                                        <span>Airport Transfer</span>
+                                    </label>
+
+                                </div>
+                            </div>
 
                         </div>
-
-                        <input
-                            type="text"
-                            className="form-control form-control-sm mb-3"
-                            placeholder="Transport Type (e.g. Luxury Tourist Coach)"
-                            value={item.type}
-                            onChange={e =>
-                                updateTransport(index, "type", e.target.value)
-                            }
-                        />
-
-                        <div className="d-flex flex-wrap gap-4">
-
-                            <div className="form-check">
-                                <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    id={`pickup-${index}`}
-                                    checked={item.pickup}
-                                    onChange={e =>
-                                        updateTransport(
-                                            index,
-                                            "pickup",
-                                            e.target.checked
-                                        )
-                                    }
-                                />
-                                <label
-                                    className="form-check-label"
-                                    htmlFor={`pickup-${index}`}
-                                >
-                                    Pickup
-                                </label>
-                            </div>
-
-                            <div className="form-check">
-                                <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    id={`drop-${index}`}
-                                    checked={item.drop}
-                                    onChange={e =>
-                                        updateTransport(
-                                            index,
-                                            "drop",
-                                            e.target.checked
-                                        )
-                                    }
-                                />
-                                <label
-                                    className="form-check-label"
-                                    htmlFor={`drop-${index}`}
-                                >
-                                    Drop
-                                </label>
-                            </div>
-
-                            <div className="form-check">
-                                <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    id={`airport-${index}`}
-                                    checked={item.airportTransfer}
-                                    onChange={e =>
-                                        updateTransport(
-                                            index,
-                                            "airportTransfer",
-                                            e.target.checked
-                                        )
-                                    }
-                                />
-                                <label
-                                    className="form-check-label"
-                                    htmlFor={`airport-${index}`}
-                                >
-                                    Airport Transfer
-                                </label>
-                            </div>
-
-                        </div>
-
+                    ))
+                ) : (
+                    <div className="trv-transport-empty">
+                        <i className="bi bi-bus-front"></i>
+                        <p>No transport options added yet.</p>
+                        <span>Add a transport option to specify the services included.</span>
                     </div>
-
-                ))}
-
-                {transport.length === 0 && (
-                    <p className="text-muted small">
-                        No transport added. Click Add Transport to begin.
-                    </p>
                 )}
 
             </div>
+
+            <button
+                type="button"
+                className="trv-transport-add"
+                onClick={addTransport}
+            >
+                <i className="bi bi-plus-lg"></i>
+                Add Transport
+            </button>
 
         </div>
     );

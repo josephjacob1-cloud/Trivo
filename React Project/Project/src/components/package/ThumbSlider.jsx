@@ -1,114 +1,153 @@
+
 import { useState } from "react";
-import { BASE_URL } from "../../api/api"
+import { BASE_URL } from "../../api/api";
+
 export default function ThumbSlider({ destination }) {
     const [showImageModal, setShowImageModal] = useState(false);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
     const allDestinationImages = destination?.flatMap((dest) =>
         (dest.images || []).map((img) => ({
             ...img,
             destinationName: dest.name
         }))
     ) || [];
-    return (<>
-        <div className="">
 
-            <p className="h4">Gallery</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap' }}>
+    const openImage = (index) => {
+        setSelectedImageIndex(index);
+        setShowImageModal(true);
+    };
 
-                {destination?.map((dest) => (
-                    <div key={dest.id} className="mb-3">
-                        <h6>{dest.name}</h6>
+    const closeImage = () => setShowImageModal(false);
 
-                        {dest.images?.map((img) => {
-                            const imageIndex = allDestinationImages.findIndex(
-                                (item) => item.id === img.id
-                            );
+    const showPrevious = () => {
+        setSelectedImageIndex((prev) => Math.max(0, prev - 1));
+    };
 
-                            return (
-                                <img
-                                    key={img.id}
-                                    src={`${BASE_URL}${img.image_url}`}
-                                    alt={img.alt_text || dest.name}
-                                    className="rounded-1 m-1 package-thumb-image"
-                                    style={{ cursor: "pointer" }}
-                                    onClick={() => {
-                                        setSelectedImageIndex(imageIndex);
-                                        setShowImageModal(true);
-                                    }}
-                                />
-                            );
-                        })}
-                    </div>
-                ))}
+    const showNext = () => {
+        setSelectedImageIndex((prev) =>
+            Math.min(allDestinationImages.length - 1, prev + 1)
+        );
+    };
 
+    const selectedImage = allDestinationImages[selectedImageIndex];
+
+    return (
+        <section className="trv-gallery-section">
+            <div className="trv-gallery-heading">
+                <span className="trv-section-eyebrow">EXPLORE THE DESTINATION</span>
+                <h3 className="trv-gallery-title">Gallery</h3>
             </div>
-        </div>
-        {showImageModal && allDestinationImages.length > 0 && (
-            <div
-                className="modal show d-block"
-                tabIndex="-1"
-                style={{ backgroundColor: "rgba(0,0,0,0.85)" }}
-                onClick={() => setShowImageModal(false)}
-            >
-                <div
-                    className="modal-dialog modal-xl modal-dialog-centered"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <div className="modal-content bg-dark text-white">
 
-                        <div className="modal-header border-secondary">
-                            <h5 className="modal-title">
-                                {allDestinationImages[selectedImageIndex]?.destinationName}
-                            </h5>
+            {destination?.map((dest) => {
+                const destinationImages = dest.images || [];
+
+                return (
+                    <div className="trv-gallery-group" key={dest.id}>
+                        <h5 className="trv-gallery-destination">
+                            {dest.name}
+                            <span>{destinationImages.length} Photos</span>
+                        </h5>
+
+                        {destinationImages.length > 0 ? (
+                            <div className="trv-gallery-grid">
+                                {destinationImages.map((img) => {
+                                    const imageIndex = allDestinationImages.findIndex(
+                                        (item) =>
+                                            item.id === img.id &&
+                                            item.destinationName === dest.name
+                                    );
+
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={img.id}
+                                            className="trv-gallery-image-button"
+                                            onClick={() => openImage(imageIndex)}
+                                            aria-label={`View image of ${dest.name}`}
+                                        >
+                                            <img
+                                                src={`${BASE_URL}${img.image_url}`}
+                                                alt={img.alt_text || dest.name}
+                                                className="trv-gallery-image"
+                                                loading="lazy"
+                                            />
+                                            <span className="trv-gallery-zoom">
+                                                <i className="bi bi-arrows-fullscreen"></i>
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className="trv-gallery-empty">
+                                No images available for this destination.
+                            </p>
+                        )}
+                    </div>
+                );
+            })}
+
+            {showImageModal && selectedImage && (
+                <div
+                    className="trv-gallery-lightbox"
+                    onClick={closeImage}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Destination image viewer"
+                >
+                    <button
+                        type="button"
+                        className="trv-lightbox-close"
+                        onClick={closeImage}
+                        aria-label="Close image viewer"
+                    >
+                        &times;
+                    </button>
+
+                    <div
+                        className="trv-lightbox-content"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="trv-lightbox-header">
+                            <h5>{selectedImage.destinationName}</h5>
+                            <span>
+                                {selectedImageIndex + 1} / {allDestinationImages.length}
+                            </span>
+                        </div>
+
+                        <div className="trv-lightbox-image-wrapper">
+                            <button
+                                type="button"
+                                className="trv-lightbox-nav trv-lightbox-prev"
+                                onClick={showPrevious}
+                                disabled={selectedImageIndex === 0}
+                                aria-label="Previous image"
+                            >
+                                &#10094;
+                            </button>
+
+                            <img
+                                src={`${BASE_URL}${selectedImage.image_url}`}
+                                alt={selectedImage.alt_text || selectedImage.destinationName}
+                                className="trv-lightbox-image"
+                            />
 
                             <button
                                 type="button"
-                                className="btn-close btn-close-white"
-                                onClick={() => setShowImageModal(false)}
-                            />
-                        </div>
-
-                        <div className="modal-body text-center position-relative">
-
-                            <img
-                                src={`${BASE_URL}${allDestinationImages[selectedImageIndex].image_url}`}
-                                alt={allDestinationImages[selectedImageIndex].alt_text || ""}
-                                style={{
-                                    maxWidth: "100%",
-                                    maxHeight: "70vh",
-                                    objectFit: "contain"
-                                }}
-                            />
-
-                            <button
-                                className="btn btn-light position-absolute top-50 start-0 translate-middle-y"
-                                disabled={selectedImageIndex === 0}
-                                onClick={() =>
-                                    setSelectedImageIndex((prev) => prev - 1)
+                                className="trv-lightbox-nav trv-lightbox-next"
+                                onClick={showNext}
+                                disabled={
+                                    selectedImageIndex === allDestinationImages.length - 1
                                 }
+                                aria-label="Next image"
                             >
-                                ❮
+                                &#10095;
                             </button>
-
-                            <button
-                                className="btn btn-light position-absolute top-50 end-0 translate-middle-y"
-                                disabled={selectedImageIndex === allDestinationImages.length - 1}
-                                onClick={() =>
-                                    setSelectedImageIndex((prev) => prev + 1)
-                                }
-                            >
-                                ❯
-                            </button>
-
                         </div>
-
-                        <div className="modal-footer border-secondary justify-content-center">
-                            {selectedImageIndex + 1} / {allDestinationImages.length}
-                        </div>
-
                     </div>
                 </div>
-            </div>
-        )}
-    </>)
+            )}
+        </section>
+    );
 }

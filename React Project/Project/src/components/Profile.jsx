@@ -1,97 +1,75 @@
 
-import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
-import { getUserProfile, updateUserProfile, changeUserPassword } from "../api/authAPI";
+import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+
+import {
+    getUserProfile,
+    updateUserProfile,
+    changeUserPassword
+} from '../api/authAPI';
+
+import '../css/style.css';
+import '../css/style2.css';
 
 export default function Profile() {
+    const token = localStorage.getItem('access_token');
+    const id = localStorage.getItem('userID');
 
-    const token = localStorage.getItem("access_token");
-    const id = localStorage.getItem("userID");
+    const [profile, setProfile] = useState(null);
+    const [originalProfile, setOriginalProfile] = useState(null);
 
     const [isEditing, setIsEditing] = useState(false);
-    const [originalProfile, setOriginalProfile] = useState(null);
-    const [profile, setProfile] = useState(null);
-    const [profileMessage, setProfileMessage] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [savingProfile, setSavingProfile] = useState(false);
+    const [savingPassword, setSavingPassword] = useState(false);
+
+    const [profileMessage, setProfileMessage] = useState('');
+    const [profileError, setProfileError] = useState('');
+
     const [passwordData, setPasswordData] = useState({
-        current_password: "",
-        new_password: "",
-        confirm_password: ""
+        current_password: '',
+        new_password: '',
+        confirm_password: ''
     });
 
-    const [passwordMessage, setPasswordMessage] = useState("");
-    const [passwordError, setPasswordError] = useState("");
+    const [passwordMessage, setPasswordMessage] = useState('');
+    const [passwordError, setPasswordError] = useState('');
 
-    // Redirect if user is not logged in
+    const [visiblePasswords, setVisiblePasswords] = useState({
+        current_password: false,
+        new_password: false,
+        confirm_password: false
+    });
+
+    // Redirect unauthenticated users
     if (!token) {
         return <Navigate to="/login" replace />;
     }
 
-    // Get user details
-    const getUserDetails = async () => {
-        try {
-            const data = await getUserProfile(id);
-            console.log("User Profile:", data);
-            setProfile(data);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
+    // Fetch profile
     useEffect(() => {
+        const getUserDetails = async () => {
+            setLoading(true);
+
+            try {
+                if (!id) {
+                    throw new Error('User information is unavailable. Please login again.');
+                }
+
+                const data = await getUserProfile(id);
+                setProfile(data);
+
+            } catch (error) {
+                setProfileError(error.message || 'Unable to load profile.');
+            } finally {
+                setLoading(false);
+            }
+        };
+
         getUserDetails();
-    }, []);
-    const handlePasswordChange = (e) => {
-        const { name, value } = e.target;
+    }, [id]);
 
-        setPasswordData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-    };
-
-    const handleChangePassword = async () => {
-
-        setPasswordMessage("");
-        setPasswordError("");
-
-        if (!passwordData.current_password ||
-            !passwordData.new_password ||
-            !passwordData.confirm_password) {
-            setPasswordError("Please fill in all fields.");
-            return;
-        }
-
-        // if (passwordData.new_password.length < 8) {
-        //     setPasswordError("New password must contain at least 8 characters.");
-        //     return;
-        // }
-
-        if (passwordData.new_password !== passwordData.confirm_password) {
-            setPasswordError("New password and confirm password do not match.");
-            return;
-        }
-
-        try {
-            // API call will be connected here
-            const data = await changeUserPassword(id, {
-                oldPassword: passwordData.current_password,
-                password: passwordData.new_password
-            });
-            console.log(data)
-            setPasswordData({
-                current_password: "",
-                new_password: "",
-                confirm_password: ""
-            });
-
-            setPasswordMessage("Password changed successfully.", data);
-
-        } catch (error) {
-            setPasswordError(error.message || "Unable to change password.");
-        }
-    };
-
-    // Handle input changes
+    // Profile input changes
     const handleProfileChange = (e) => {
         const { name, value } = e.target;
 
@@ -105,7 +83,8 @@ export default function Profile() {
     const handleEdit = () => {
         setOriginalProfile({ ...profile });
         setIsEditing(true);
-        setProfileMessage("");
+        setProfileMessage('');
+        setProfileError('');
     };
 
     // Cancel editing
@@ -113,198 +92,425 @@ export default function Profile() {
         setProfile(originalProfile);
         setOriginalProfile(null);
         setIsEditing(false);
-        setProfileMessage("");
+        setProfileMessage('');
+        setProfileError('');
     };
 
     // Save profile
-    const handleSaveProfile = async () => {
-        try {
-            // Connect your update profile API here
-            const data =  await updateUserProfile(id,profile);
+    const handleSaveProfile = async (e) => {
+        e.preventDefault();
 
-            setIsEditing(false);
+        setProfileMessage('');
+        setProfileError('');
+
+        setSavingProfile(true);
+
+        try {
+            const data = await updateUserProfile(id, profile);
+
+            // Use the updated profile returned by the API if available
+            if (data && typeof data === 'object') {
+                setProfile(data);
+            }
+
             setOriginalProfile(null);
-            setProfileMessage("Profile updated successfully.", data);
+            setIsEditing(false);
+            setProfileMessage('Profile updated successfully.');
 
         } catch (error) {
-            setProfileMessage(error.message || "Unable to update profile.");
+            setProfileError(error.message || 'Unable to update profile.');
+        } finally {
+            setSavingProfile(false);
         }
     };
 
-    if (!profile) {
-        return <div className="p-3">Loading profile...</div>;
-    }
+    // Password input changes
+    const handlePasswordChange = (e) => {
+        const { name, value } = e.target;
+
+        setPasswordData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+
+        setPasswordMessage('');
+        setPasswordError('');
+    };
+
+    // Toggle password visibility
+    const togglePasswordVisibility = (field) => {
+        setVisiblePasswords(prev => ({
+            ...prev,
+            [field]: !prev[field]
+        }));
+    };
+
+    // Change password
+    const handleChangePassword = async (e) => {
+        e.preventDefault();
+
+        setPasswordMessage('');
+        setPasswordError('');
+
+        if (
+            !passwordData.current_password ||
+            !passwordData.new_password ||
+            !passwordData.confirm_password
+        ) {
+            setPasswordError('Please fill in all password fields.');
+            return;
+        }
+
+        if (passwordData.new_password !== passwordData.confirm_password) {
+            setPasswordError('New password and confirm password do not match.');
+            return;
+        }
+
+        if (passwordData.current_password === passwordData.new_password) {
+            setPasswordError('New password must be different from your current password.');
+            return;
+        }
+
+        setSavingPassword(true);
+
+        try {
+            await changeUserPassword(id, {
+                oldPassword: passwordData.current_password,
+                password: passwordData.new_password
+            });
+
+            setPasswordData({
+                current_password: '',
+                new_password: '',
+                confirm_password: ''
+            });
+
+            setVisiblePasswords({
+                current_password: false,
+                new_password: false,
+                confirm_password: false
+            });
+
+            setPasswordMessage('Password changed successfully.');
+
+        } catch (error) {
+            setPasswordError(error.message || 'Unable to change password.');
+        } finally {
+            setSavingPassword(false);
+        }
+    };
 
     const fields = [
-        // { label: "User ID", name: "id", readOnly: true },
-        { label: "Full Name", name: "name" },
-        { label: "Email Address", name: "email", type: "email" },
-        { label: "Phone Number", name: "phone", type: "tel" },
-        { label: "Date of Birth", name: "dob", type: "date" },
-        { label: "Passport Number", name: "passport" }
+        { label: 'Full Name', name: 'name', icon: 'bi-person' },
+        { label: 'Email Address', name: 'email', type: 'email', icon: 'bi-envelope' },
+        { label: 'Phone Number', name: 'phone', type: 'tel', icon: 'bi-telephone' },
+        { label: 'Date of Birth', name: 'dob', type: 'date', icon: 'bi-calendar3' },
+        { label: 'Passport Number', name: 'passport', icon: 'bi-passport' }
     ];
 
+    const passwordFields = [
+        {
+            label: 'Current Password',
+            name: 'current_password',
+            placeholder: 'Enter current password'
+        },
+        {
+            label: 'New Password',
+            name: 'new_password',
+            placeholder: 'Enter new password'
+        },
+        {
+            label: 'Confirm New Password',
+            name: 'confirm_password',
+            placeholder: 'Confirm new password'
+        }
+    ];
+
+    if (loading) {
+        return (
+            <div className="trv-profile-loading">
+                <div className="trv-profile-spinner"></div>
+                <p>Loading your profile...</p>
+            </div>
+        );
+    }
+
+    if (!profile) {
+        return (
+            <div className="trv-profile-loading">
+                <i className="bi bi-exclamation-circle"></i>
+                <h4>Unable to load profile</h4>
+                <p>{profileError || 'Please try again later.'}</p>
+            </div>
+        );
+    }
+
     return (
-        <>
-            <h3 className="mb-4">Personal Details</h3>
+        <main className="trv-profile-page">
 
-            <div className="card shadow-sm border-0 mb-4">
+            <div className="container">
 
-                <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h5 className="mb-0">Personal Information</h5>
-
-                    {!isEditing && (
-                        <button
-                            className="btn btn-outline-primary btn-sm"
-                            onClick={handleEdit}
-                        >
-                            <i className="bi bi-pencil-square me-2"></i>
-                            Edit Profile
-                        </button>
-                    )}
+                {/* Page heading */}
+                <div className="trv-profile-heading">
+                    <div>
+                        <span className="trv-profile-eyebrow">
+                            MY ACCOUNT
+                        </span>
+                        <h2>Personal Details</h2>
+                        <p>Manage your personal information and account security.</p>
+                    </div>
                 </div>
 
-                <div className="card-body p-4">
-                    <div className="row g-3">
-
-                        {fields.map(field => (
-                            <div className="col-md-6" key={field.name}>
-                                <label className="form-label">
-                                    {field.label}
-                                </label>
-
-                                <input
-                                    type={field.type || "text"}
-                                    className={`form-control ${!isEditing || field.readOnly
-                                        ? "bg-light"
-                                        : ""
-                                        }`}
-                                    name={field.name}
-                                    value={profile[field.name] || ""}
-                                    readOnly={!isEditing || field.readOnly}
-                                    onChange={handleProfileChange}
-                                />
-                            </div>
-                        ))}
-
-                        <div className="col-12">
-                            <label className="form-label">Address</label>
-
-                            <textarea
-                                className={`form-control ${!isEditing ? "bg-light" : ""
-                                    }`}
-                                name="address"
-                                rows="3"
-                                value={profile.address || ""}
-                                readOnly={!isEditing}
-                                onChange={handleProfileChange}
-                            />
-                        </div>
-
+                {/* Profile header */}
+                <section className="trv-profile-banner">
+                    <div className="trv-profile-avatar">
+                        {profile.name?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
 
-                    {isEditing && (
-                        <div className="d-flex justify-content-end gap-2 mt-4">
+                    <div className="trv-profile-banner-info">
+                        <h3>{profile.name || 'User'}</h3>
+                        <p>{profile.email}</p>
+                        <span>
+                            <i className="bi bi-shield-check"></i>
+                            Trivo World Member
+                        </span>
+                    </div>
+                </section>
 
-                            <button
-                                className="btn btn-light border px-4"
-                                onClick={handleCancel}
-                            >
-                                Cancel
-                            </button>
+                {/* Personal information */}
+                <section className="trv-profile-section">
 
+                    <div className="trv-profile-section-heading">
+                        <div>
+                            <span className="trv-profile-section-icon">
+                                <i className="bi bi-person-lines-fill"></i>
+                            </span>
+                            <div>
+                                <h3>Personal Information</h3>
+                                <p>Your basic personal and contact details.</p>
+                            </div>
+                        </div>
+
+                        {!isEditing && (
                             <button
-                                className="btn btn-primary px-4"
-                                onClick={handleSaveProfile}
+                                type="button"
+                                className="trv-profile-edit-btn"
+                                onClick={handleEdit}
                             >
-                                <i className="bi bi-check-lg me-2"></i>
-                                Save Changes
+                                <i className="bi bi-pencil-square"></i>
+                                Edit Profile
                             </button>
+                        )}
+                    </div>
+
+                    <form onSubmit={handleSaveProfile}>
+
+                        <div className="trv-profile-fields">
+
+                            {fields.map(field => (
+                                <div
+                                    className="trv-profile-field"
+                                    key={field.name}
+                                >
+                                    <label htmlFor={`profile-${field.name}`}>
+                                        {field.label}
+                                    </label>
+
+                                    <div className={`trv-profile-input-wrapper ${
+                                        !isEditing ? 'is-readonly' : ''
+                                    }`}>
+                                        <i className={`bi ${field.icon}`}></i>
+
+                                        <input
+                                            id={`profile-${field.name}`}
+                                            type={field.type || 'text'}
+                                            name={field.name}
+                                            value={profile[field.name] || ''}
+                                            readOnly={!isEditing}
+                                            onChange={handleProfileChange}
+                                        />
+                                    </div>
+                                </div>
+                            ))}
+
+                            <div className="trv-profile-field trv-profile-full">
+                                <label htmlFor="profile-address">
+                                    Address
+                                </label>
+
+                                <div className={`trv-profile-input-wrapper trv-profile-textarea-wrapper ${
+                                    !isEditing ? 'is-readonly' : ''
+                                }`}>
+                                    <i className="bi bi-geo-alt"></i>
+
+                                    <textarea
+                                        id="profile-address"
+                                        name="address"
+                                        rows="3"
+                                        value={profile.address || ''}
+                                        readOnly={!isEditing}
+                                        onChange={handleProfileChange}
+                                    />
+                                </div>
+                            </div>
 
                         </div>
-                    )}
 
-                    {profileMessage && (
-                        <p className="mt-3 mb-0 text-success">
-                            {profileMessage}
-                        </p>
-                    )}
+                        {profileError && (
+                            <div className="trv-profile-error" role="alert">
+                                <i className="bi bi-exclamation-circle"></i>
+                                {profileError}
+                            </div>
+                        )}
 
-                </div>
+                        {profileMessage && (
+                            <div className="trv-profile-success" role="status">
+                                <i className="bi bi-check-circle"></i>
+                                {profileMessage}
+                            </div>
+                        )}
+
+                        {isEditing && (
+                            <div className="trv-profile-actions">
+                                <button
+                                    type="button"
+                                    className="trv-profile-cancel-btn"
+                                    onClick={handleCancel}
+                                    disabled={savingProfile}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="trv-profile-save-btn"
+                                    disabled={savingProfile}
+                                >
+                                    {savingProfile ? (
+                                        <>
+                                            <span className="trv-profile-button-spinner"></span>
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="bi bi-check-lg"></i>
+                                            Save Changes
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        )}
+
+                    </form>
+                </section>
+
+                {/* Password section */}
+                <section className="trv-profile-section trv-profile-password-section">
+
+                    <div className="trv-profile-section-heading">
+                        <div>
+                            <span className="trv-profile-section-icon">
+                                <i className="bi bi-shield-lock"></i>
+                            </span>
+                            <div>
+                                <h3>Account Security</h3>
+                                <p>Update your password to keep your account secure.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onSubmit={handleChangePassword}>
+
+                        <div className="trv-profile-password-fields">
+
+                            {passwordFields.map(field => (
+                                <div
+                                    className="trv-profile-field"
+                                    key={field.name}
+                                >
+                                    <label htmlFor={`password-${field.name}`}>
+                                        {field.label}
+                                    </label>
+
+                                    <div className="trv-profile-input-wrapper">
+                                        <i className="bi bi-lock"></i>
+
+                                        <input
+                                            id={`password-${field.name}`}
+                                            type={
+                                                visiblePasswords[field.name]
+                                                    ? 'text'
+                                                    : 'password'
+                                            }
+                                            name={field.name}
+                                            placeholder={field.placeholder}
+                                            value={passwordData[field.name]}
+                                            onChange={handlePasswordChange}
+                                            autoComplete="off"
+                                        />
+
+                                        <button
+                                            type="button"
+                                            className="trv-profile-password-toggle"
+                                            onClick={() =>
+                                                togglePasswordVisibility(field.name)
+                                            }
+                                            aria-label={
+                                                visiblePasswords[field.name]
+                                                    ? 'Hide password'
+                                                    : 'Show password'
+                                            }
+                                        >
+                                            <i className={`bi ${
+                                                visiblePasswords[field.name]
+                                                    ? 'bi-eye-slash'
+                                                    : 'bi-eye'
+                                            }`}></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+
+                        </div>
+
+                        {passwordError && (
+                            <div className="trv-profile-error" role="alert">
+                                <i className="bi bi-exclamation-circle"></i>
+                                {passwordError}
+                            </div>
+                        )}
+
+                        {passwordMessage && (
+                            <div className="trv-profile-success" role="status">
+                                <i className="bi bi-check-circle"></i>
+                                {passwordMessage}
+                            </div>
+                        )}
+
+                        <div className="trv-profile-actions">
+                            <button
+                                type="submit"
+                                className="trv-profile-save-btn"
+                                disabled={savingPassword}
+                            >
+                                {savingPassword ? (
+                                    <>
+                                        <span className="trv-profile-button-spinner"></span>
+                                        Updating...
+                                    </>
+                                ) : (
+                                    <>
+                                        <i className="bi bi-shield-check"></i>
+                                        Update Password
+                                    </>
+                                )}
+                            </button>
+                        </div>
+
+                    </form>
+                </section>
+
             </div>
-
-<div className="card shadow-sm border-0 mb-4">
-
-    <div className="card-header bg-white py-3">
-        <h5 className="mb-0">Change Password</h5>
-    </div>
-
-    <div className="card-body p-4">
-
-        <div className="row g-3">
-
-            <div className="col-md-6">
-                <label className="form-label">Current Password</label>
-                <input
-                    type="password"
-                    className="form-control"
-                    name="current_password"
-                    value={passwordData.current_password}
-                    onChange={handlePasswordChange}
-                    placeholder="Enter current password"
-                />
-            </div>
-
-            <div className="col-md-6">
-                <label className="form-label">New Password</label>
-                <input
-                    type="password"
-                    className="form-control"
-                    name="new_password"
-                    value={passwordData.new_password}
-                    onChange={handlePasswordChange}
-                    placeholder="Enter new password"
-                />
-            </div>
-
-            <div className="col-md-6">
-                <label className="form-label">Confirm New Password</label>
-                <input
-                    type="password"
-                    className="form-control"
-                    name="confirm_password"
-                    value={passwordData.confirm_password}
-                    onChange={handlePasswordChange}
-                    placeholder="Confirm new password"
-                />
-            </div>
-
-        </div>
-
-        {passwordError && (
-            <p className="text-danger mt-3 mb-0">
-                {passwordError}
-            </p>
-        )}
-
-        {passwordMessage && (
-            <p className="text-success mt-3 mb-0">
-                {passwordMessage}
-            </p>
-        )}
-
-        <div className="d-flex justify-content-end mt-4">
-            <button
-                className="btn btn-primary px-4"
-                onClick={handleChangePassword}
-            >
-                Update Password
-            </button>
-        </div>
-
-    </div>
-</div>
-
-        </>
+        </main>
     );
 }

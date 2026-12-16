@@ -1,10 +1,11 @@
 
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
 import { getPackageById } from "../../api/packageApi";
-import { bookPackage } from "../../api/customerApi";
 import { BASE_URL } from "../../api/api";
 
+import "../../css/style2.css";
 
 export default function Booking() {
     const { id } = useParams();
@@ -21,11 +22,12 @@ export default function Booking() {
         id: id
     });
 
-    // Load package details
     useEffect(() => {
         const loadPackage = async () => {
             try {
                 setLoading(true);
+                setError("");
+
                 const data = await getPackageById(id);
                 setPack(data);
             } catch (err) {
@@ -48,7 +50,6 @@ export default function Booking() {
         }));
     };
 
-
     const handleSubmit = (e) => {
         e.preventDefault();
 
@@ -67,186 +68,247 @@ export default function Booking() {
         });
     };
 
-
     if (loading) {
-        return <div className="container my-5">Loading package details...</div>;
+        return (
+            <div className="trv-booking-loading">
+                <span className="trv-booking-spinner"></span>
+                <p>Loading your package...</p>
+            </div>
+        );
     }
 
     if (error || !pack) {
         return (
-            <div className="container my-5">
-                <div className="alert alert-danger">
-                    {error || "Package not found."}
+            <div className="trv-booking-error">
+                <div className="trv-booking-error-content">
+                    <h3>Unable to continue</h3>
+                    <p>{error || "Package not found."}</p>
+                    <button onClick={() => navigate(-1)}>
+                        Go Back
+                    </button>
                 </div>
             </div>
         );
     }
 
     const image = pack.coverImage || pack.cover_image;
-    // const handleBooking = async () => {
-    //     try {
-    //         const data = await bookPackage(travel_date)
-    //         console.log("Ticket Booked")
-    //     } catch (error) {
-    //         console.log(error)
-    //     }
-    // }
+    const today = new Date().toLocaleDateString("en-CA");
+
+    const price = pack.price || {};
+
     return (
-        <div className="container my-5">
+        <section className="trv-booking-page">
 
-            <h3 className="mb-4">Complete Your Booking</h3>
+            <div className="trv-booking-container">
 
-            <div className="row g-4">
+                {/* Page heading */}
+                <div className="trv-booking-heading">
+                    <div>
+                        <span className="trv-booking-eyebrow">
+                            YOUR NEXT JOURNEY STARTS HERE
+                        </span>
 
-                {/* PACKAGE INFORMATION */}
-                <div className="col-md-5">
+                        <h1>Complete Your Booking</h1>
 
-                    <div className="card shadow-sm border-0 h-100">
+                        <p>
+                            Just a few details before you begin your journey.
+                        </p>
+                    </div>
+                </div>
 
-                        {image && (
-                            <img
-                                src={`${BASE_URL}${image}`}
-                                className="card-img-top"
-                                alt={pack.name}
-                                style={{
-                                    height: "250px",
-                                    objectFit: "cover"
-                                }}
-                            />
-                        )}
+                <div className="trv-booking-layout">
 
-                        <div className="card-body">
+                    {/* Package summary */}
+                    <aside className="trv-booking-summary">
 
-                            <h4 className="fw-bold">{pack.name}</h4>
+                        <div className="trv-booking-package-image">
+                            {image ? (
+                                <img
+                                    src={`${BASE_URL}${image}`}
+                                    alt={pack.name}
+                                />
+                            ) : (
+                                <div className="trv-booking-image-placeholder">
+                                    Trivo World
+                                </div>
+                            )}
 
-                            <p className="text-muted mb-2">
+                            <span className="trv-booking-category">
                                 {pack.category}
-                            </p>
+                            </span>
+                        </div>
 
-                            <div className="d-flex justify-content-between mb-3">
+                        <div className="trv-booking-package-content">
+
+                            <span className="trv-booking-summary-label">
+                                SELECTED PACKAGE
+                            </span>
+
+                            <h2>{pack.name}</h2>
+
+                            <div className="trv-booking-duration">
                                 <span>
-                                    <i className="bi bi-calendar3 me-2"></i>
+                                    <i className="bi bi-calendar3"></i>
                                     {pack.days} Days
                                 </span>
-
-                                <div className="fw-bold text-success">
-                                    {pack.price?.currency} {pack.price?.offer}
-
-                                    {pack.price?.original && (
-                                        <span className="text-muted text-decoration-line-through ms-2">
-                                            {pack.price.currency} {pack.price.original}
-                                        </span>
-                                    )}
-
-                                    {pack.price?.discount > 0 && (
-                                        <span className="badge bg-success ms-2">
-                                            {pack.price.discount}% OFF
-                                        </span>
-                                    )}
-                                </div>
                             </div>
 
-                            <hr />
+                            <div className="trv-booking-price">
+                                <div>
+                                    <span className="trv-booking-price-label">
+                                        Package price
+                                    </span>
 
-                            <h6>About this Package</h6>
+                                    <strong>
+                                        {price.currency} {price.offer}
+                                    </strong>
+                                </div>
 
-                            <p className="text-muted">
+                                {price.original && (
+                                    <del>
+                                        {price.currency} {price.original}
+                                    </del>
+                                )}
+
+                                {price.discount > 0 && (
+                                    <span className="trv-booking-discount">
+                                        {price.discount}% OFF
+                                    </span>
+                                )}
+                            </div>
+
+                            <div className="trv-booking-divider"></div>
+
+                            <h3>About this package</h3>
+
+                            <p className="trv-booking-description">
                                 {pack.description}
                             </p>
 
+                            <div className="trv-booking-note">
+                                <i className="bi bi-info-circle"></i>
+                                <span>
+                                    Final booking details will be confirmed
+                                    before payment.
+                                </span>
+                            </div>
+
                         </div>
-                    </div>
+                    </aside>
 
-                </div>
+                    {/* Travel details form */}
+                    <div className="trv-booking-form-panel">
 
-                {/* BOOKING FORM */}
-                <div className="col-md-7">
+                        <div className="trv-booking-form-header">
+                            <div className="trv-booking-form-icon">
+                                <i className="bi bi-airplane"></i>
+                            </div>
 
-                    <div className="card shadow-sm border-0">
-
-                        <div className="card-header bg-info text-white py-3">
-                            <h5 className="mb-0">Travel Details</h5>
+                            <div>
+                                <h2>Travel Details</h2>
+                                <p>Tell us about your travel plans.</p>
+                            </div>
                         </div>
 
-                        <div className="card-body p-4">
+                        <form onSubmit={handleSubmit}>
 
-                            <form onSubmit={handleSubmit}>
+                            <div className="trv-booking-form-body">
 
-                                <div className="mb-4">
-                                    <label className="form-label fw-semibold">
+                                <div className="trv-booking-field">
+                                    <label htmlFor="travel_date">
                                         Travel Date
+                                        <span>*</span>
                                     </label>
 
                                     <input
+                                        id="travel_date"
                                         type="date"
                                         name="travel_date"
-                                        className="form-control"
-                                        min={new Date().toISOString().split("T")[0]}
+                                        min={today}
                                         value={bookingData.travel_date}
                                         onChange={handleChange}
                                         required
                                     />
+
+                                    <small>
+                                        Select your preferred departure date.
+                                    </small>
                                 </div>
 
-                                <div className="mb-4">
-                                    <label className="form-label fw-semibold">
+                                <div className="trv-booking-field">
+                                    <label htmlFor="number_of_adults">
                                         Number of Adults
+                                        <span>*</span>
                                     </label>
 
                                     <input
+                                        id="number_of_adults"
                                         type="number"
                                         name="number_of_adults"
-                                        className="form-control"
                                         min="1"
+                                        max={pack.maxGuests || undefined}
                                         value={bookingData.number_of_adults}
                                         onChange={handleChange}
                                         required
                                     />
                                 </div>
 
-                                <div className="mb-4">
-                                    <label className="form-label fw-semibold">
+                                <div className="trv-booking-field">
+                                    <label htmlFor="number_of_children">
                                         Number of Children
                                     </label>
 
                                     <input
+                                        id="number_of_children"
                                         type="number"
                                         name="number_of_children"
-                                        className="form-control"
                                         min="0"
+                                        max={pack.maxGuests || undefined}
                                         value={bookingData.number_of_children}
                                         onChange={handleChange}
                                         required
                                     />
                                 </div>
 
-                                <div className="d-flex justify-content-between">
-
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline-secondary"
-                                        onClick={() => navigate(-1)}
-                                    >
-                                        Back
-                                    </button>
-
-                                    <button
-                                        type="submit"
-                                        className="btn btn-info text-white fw-bold"
-                                    >
-                                        Continue to Payment
-                                    </button>
-
+                                <div className="trv-booking-passenger-info">
+                                    <i className="bi bi-people"></i>
+                                    <span>
+                                        Total travellers:{" "}
+                                        <strong>
+                                            {Number(bookingData.number_of_adults || 0) +
+                                                Number(bookingData.number_of_children || 0)}
+                                        </strong>
+                                    </span>
                                 </div>
 
-                            </form>
+                            </div>
 
-                        </div>
+                            <div className="trv-booking-form-footer">
+
+                                <button
+                                    type="button"
+                                    className="trv-booking-back"
+                                    onClick={() => navigate(-1)}
+                                >
+                                    <i className="bi bi-arrow-left"></i>
+                                    Back
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="trv-booking-continue"
+                                >
+                                    Continue to Payment
+                                    <i className="bi bi-arrow-right"></i>
+                                </button>
+
+                            </div>
+
+                        </form>
                     </div>
 
                 </div>
-
             </div>
-        </div>
+        </section>
     );
 }

@@ -1,31 +1,47 @@
-import React, { useContext, useEffect, useState } from 'react'
-import DestinationSelector from '../destination/DestinationSelector'
-import UserContext from '../UserContext'
-import { getAllDestinations } from '../../api/destinationApi'
-import ArrayInput from './ArrayInput'
-import ItineraryInput from './ItineraryInput';
+
+import React, { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import UserContext from "../UserContext";
+import ArrayInput from "./ArrayInput";
+import ItineraryInput from "./ItineraryInput";
 import HotelInput from "./HotelInput";
 import TransportInput from "./TransportInput";
-import { addPackage, updatePackage } from '../../api/packageApi'
-import { BASE_URL } from '../../api/api'
-import { useNavigate } from 'react-router-dom'
+
+import { getAllDestinations } from "../../api/destinationApi";
+import { addPackage, updatePackage } from "../../api/packageApi";
+import { BASE_URL } from "../../api/api";
+
+import "../../css/style2.css";
 
 export default function PackageCreate() {
-  // const packages = useContext(UserContext).places;
   const userData = useContext(UserContext);
+  const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [days, setDays] = useState(0);
   const [price, setPrice] = useState(0);
-  // const [destination_ids, setDestinationIDs] = useState([]);
   const [description, setDescription] = useState("");
+
   const [coverImage, setCoverImage] = useState(null);
-  const [highlights, setHighlights] = useState(["Eiffel Tower visit", "Louvre Museum tour"]);
+  const [previewImage, setPreviewImage] = useState("");
+
+  const [highlights, setHighlights] = useState([
+    "Eiffel Tower visit",
+    "Louvre Museum tour"
+  ]);
   const [itinerary, setItinerary] = useState([]);
-  const [inclusions, setInclusions] = useState(["Breakfast", "Hotel accommodation"]);
-  const [exclusions, setExclusions] = useState(["Travel Insurance", "Airfare", "Personal expenses"]);
+  const [inclusions, setInclusions] = useState([
+    "Breakfast",
+    "Hotel accommodation"
+  ]);
+  const [exclusions, setExclusions] = useState([
+    "Travel Insurance",
+    "Airfare",
+    "Personal expenses"
+  ]);
   const [hotel, setHotel] = useState([]);
-  const [reportingTime, setReportingTime] = useState(null);
   const [transport, setTransport] = useState([
     {
       drop: true,
@@ -35,288 +51,28 @@ export default function PackageCreate() {
     }
   ]);
   const [languages, setLanguages] = useState(["English"]);
+
+  const [reportingTime, setReportingTime] = useState("");
   const [meetingPoint, setMeetingPoint] = useState("");
   const [tourType, setTourType] = useState("Friends & Family");
   const [maxGuests, setMaxGuests] = useState(30);
   const [minimumAge, setMinimumAge] = useState(1);
   const [cancellationPolicy, setCancellationPolicy] = useState("");
-  // const [destination, setDestination] = useState([])
+
   const [destinations, setDestinations] = useState([]);
   const [selectedDestinationIds, setSelectedDestinationIds] = useState([]);
   const [searchDestination, setSearchDestination] = useState("");
-  const [previewImage, setPreviewImage] = useState("");
-  const [mode, setMode] = useState("")
+
+  const [mode, setMode] = useState("add");
   const [packid, setPackid] = useState(null);
-  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  const filteredDestinations = destinations.filter(item =>
-    item.name.toLowerCase().includes(searchDestination.toLowerCase())
+  const filteredDestinations = destinations.filter((item) =>
+    item.name?.toLowerCase().includes(searchDestination.toLowerCase())
   );
-  const handleDestinationChange = (id) => {
-    setSelectedDestinationIds(prev =>
-      prev.includes(id)
-        ? prev.filter(item => item !== id)
-        : [...prev, id]
-    );
-    console.log(" ids - ", selectedDestinationIds)
-  };
-  const getDestinations = async () => {
-    try {
-      const data = await getAllDestinations();
-      setDestinations(data)
-      if (userData.selectedPackage !== null) {
-        setSelectedDestinationIds(
-          userData.selectedPackage.destination_ids || []
-        );
-        setMode("edit");
-        // setPack(userData.selectedPackage);
-        loadExistingPackToEdit(userData.selectedPackage);
-      }
-      else {
-        setMode("add");
-      }
-    } catch (error) {
-      setError(error.message);
-    }
 
-  };
-  const handleSaveAsPackage = async (m = "add") => {
-    setMode(m);
-    console.log("--------------------------------------mode in save as  = ", mode, m)
-    handleAddPackage(m);
-  }
-  const handleAddPackage = async (m) => {
-    const formData = new FormData()
-    formData.append("name", name);
-    formData.append("days", days);
-    formData.append("category", category);
-    formData.append("price", price);
-    formData.append("description", description);
-
-    // formData.append("destination_ids", JSON.stringify(selectedDestinationIds));
-    formData.append("destination_ids", selectedDestinationIds.join(","));
-    // highlights.forEach(item =>
-    //   formData.append("highlights", item)
-    // );
-    formData.append("highlights", JSON.stringify(highlights));
-
-    // inclusions.forEach(item =>
-    //   formData.append("inclusions", item)
-    // );
-    formData.append("inclusions", JSON.stringify(inclusions))
-
-    // exclusions.forEach(item =>
-    //   formData.append("exclusions", item)
-    // );
-
-    formData.append("exclusions", JSON.stringify(exclusions))
-
-    // languages.forEach(item =>
-    //   formData.append("languages", item)
-    // );
-    formData.append("languages", JSON.stringify(languages))
-
-    // if (coverImage) {
-    //   formData.append("image", coverImage);
-    // }
-    // Append image only if the user selects a new image
-    // Handle package cover image
-    let imageFile = coverImage;
-
-    // Save As New: reuse the existing server image
-    if (!(imageFile instanceof File) && m === "add" && previewImage) {
-      const response = await fetch(previewImage);
-
-      if (!response.ok) {
-        throw new Error("Unable to load existing package image");
-      }
-
-      const blob = await response.blob();
-
-      imageFile = new File(
-        [blob],
-        "package-cover.jpg",
-        { type: blob.type || "image/jpeg" }
-      );
-    }
-
-    if (imageFile instanceof File) {
-      formData.append("image", imageFile);
-    }
-
-    formData.append("itinerary", JSON.stringify(itinerary));
-    formData.append("hotel", JSON.stringify(hotel));
-    formData.append("transport", JSON.stringify(transport));
-    formData.append("reportingTime", reportingTime || "");
-    formData.append("meetingPoint", meetingPoint);
-    formData.append("tourType", tourType);
-    formData.append("maxGuests", maxGuests);
-    formData.append("minimumAge", minimumAge);
-    formData.append("cancellationPolicy", cancellationPolicy);
-
-    // Check FormData contents
-    for (const [key, value] of formData.entries()) {
-      console.log(key, value);
-    }
-    if (!validateForm(m)) {
-      return;
-    }
-    try {
-      let data;
-      console.log("modee = ", mode)
-      if (m == "edit") {
-        data = await updatePackage(packid, formData)
-      } else {
-        data = await addPackage(formData);
-      }
-      console.log(mode, " = package added:- " + data)
-      window.alert(
-        `Package ${m === "edit" ? "updated" : "added"} successfully`
-      );
-
-      navigate('/package/add/packagelist');
-    } catch (error) {
-      console.log(error)
-    }
-  }
-  const validateForm = (m) => {
-
-    if (!name.trim()) {
-      alert("Please enter package name");
-      return false;
-    }
-
-    if (!category) {
-      alert("Please select package category");
-      return false;
-    }
-
-    if (!days || days < 1) {
-      alert("Please enter valid number of days");
-      return false;
-    }
-
-    if (!price || price <= 0) {
-      alert("Please enter valid package price");
-      return false;
-    }
-
-    if (selectedDestinationIds.length === 0) {
-      alert("Please select at least one destination");
-      return false;
-    }
-
-    if (!description.trim()) {
-      alert("Please enter package description");
-      return false;
-    }
-
-    if (m === "add" && !coverImage && !previewImage) {
-      alert("Please select package cover image");
-      return false;
-    }
-
-    if (highlights.length === 0) {
-      alert("Please add at least one package highlight");
-      return false;
-    }
-
-    if (itinerary.some(item => !item.title.trim() || !item.description.trim())) {
-      alert("Please complete all itinerary details");
-      return false;
-    }
-
-    if (hotel.some(item => !item.name.trim() || !item.category.trim() || !item.roomType.trim() || !item.checkIn.trim() || !item.checkOut.trim())) {
-      alert("Please complete all hotel details");
-      return false;
-    }
-
-    if (transport.some(item => !item.type.trim())) {
-      alert("Please enter transport type");
-      return false;
-    }
-
-    if (!reportingTime) {
-      alert("Please set reporting time");
-      return false;
-    }
-    if (!meetingPoint.trim()) {
-      alert("Please enter meeting point");
-      return false;
-    }
-
-    if (!tourType) {
-      alert("Please select tour type");
-      return false;
-    }
-
-    if (!maxGuests || maxGuests < 1) {
-      alert("Please enter valid maximum guests");
-      return false;
-    }
-
-    if (minimumAge < 0) {
-      alert("Minimum age cannot be negative");
-      return false;
-    }
-
-    if (!cancellationPolicy.trim()) {
-      alert("Please enter cancellation policy");
-      return false;
-    }
-
-    return true;
-  };
-  const loadExistingPackToEdit = async (pack) => {
-    const destinationIds = normalizeArray(pack.destination_ids).map(Number);
-
-    const hotelData = normalizeArray(pack.hotel).map(item => ({
-      ...item,
-
-      // Assign destination ID if only one destination is selected
-      destination_id:
-        item.destination_id ??
-        (destinationIds.length === 1 ? destinationIds[0] : null)
-    }));
-    console.log(pack.hotel)
-    setPackid(pack.id);
-    setName(pack.name || "");
-    setCategory(pack.category || "");
-    setDays(pack.days || 0);
-    setPrice(pack.price?.original || 0);
-    setDescription(pack.description || "");
-
-    setSelectedDestinationIds(
-      (pack.destination_ids || []).map(Number)
-    );
-
-    setHighlights(pack.highlights || []);
-    setItinerary(pack.itinerary || []);
-    setInclusions(pack.inclusions || []);
-    setExclusions(pack.exclusions || []);
-
-    setHotel(hotelData);
-    setTransport(pack.transport || []);
-    setLanguages(pack.languages || []);
-
-    setReportingTime(pack.reportingTime || "");
-    setMeetingPoint(pack.meetingPoint || "");
-    setTourType(pack.tourType || "Friends & Family");
-    setMaxGuests(pack.maxGuests || 30);
-    setMinimumAge(pack.minimumAge ?? 1);
-    setCancellationPolicy(pack.cancellationPolicy || "");
-
-    // Existing image URL
-    setPreviewImage(
-      pack.coverImage
-        ? `${BASE_URL.replace(/\/+$/, "")}/${pack.coverImage.replace(/^\/+/, "")}`
-        : ""
-    );
-    setCoverImage(null);
-    console.log("Hotel data from API:", pack.hotel);
-    console.log("Hotel data type:", typeof pack.hotel);
-    console.log("Destination IDs:", pack.destination_ids);
-  };
   const normalizeArray = (value) => {
     if (Array.isArray(value)) return value;
 
@@ -331,17 +87,95 @@ export default function PackageCreate() {
 
     return [];
   };
-  const resetData = () => {
-    setMode("add");
-    userData.setSelectedPackage(null);
 
-  }
+  const handleDestinationChange = (id) => {
+    setSelectedDestinationIds((previous) => {
+      const normalizedId = Number(id);
+
+      return previous.some((item) => Number(item) === normalizedId)
+        ? previous.filter((item) => Number(item) !== normalizedId)
+        : [...previous, normalizedId];
+    });
+  };
+
+  const loadExistingPackToEdit = (pack) => {
+    const destinationIds = normalizeArray(pack.destination_ids).map(Number);
+
+    const hotelData = normalizeArray(pack.hotel).map((item) => ({
+      ...item,
+      destination_id:
+        item.destination_id ??
+        (destinationIds.length === 1 ? destinationIds[0] : null)
+    }));
+
+    setPackid(pack.id);
+    setName(pack.name || "");
+    setCategory(pack.category || "");
+    setDays(Number(pack.days) || 0);
+    setPrice(pack.price?.original ?? pack.price ?? 0);
+    setDescription(pack.description || "");
+
+    setSelectedDestinationIds(destinationIds);
+    setHighlights(normalizeArray(pack.highlights));
+    setItinerary(normalizeArray(pack.itinerary));
+    setInclusions(normalizeArray(pack.inclusions));
+    setExclusions(normalizeArray(pack.exclusions));
+    setHotel(hotelData);
+    setTransport(normalizeArray(pack.transport));
+    setLanguages(normalizeArray(pack.languages));
+
+    setReportingTime(pack.reportingTime || "");
+    setMeetingPoint(pack.meetingPoint || "");
+    setTourType(pack.tourType || "Friends & Family");
+    setMaxGuests(pack.maxGuests ?? 30);
+    setMinimumAge(pack.minimumAge ?? 1);
+    setCancellationPolicy(pack.cancellationPolicy || "");
+
+    setPreviewImage(
+      pack.coverImage
+        ? `${BASE_URL.replace(/\/+$/, "")}/${pack.coverImage.replace(/^\/+/, "")}`
+        : ""
+    );
+
+    setCoverImage(null);
+    setMode("edit");
+  };
+
+  const getDestinations = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getAllDestinations();
+      setDestinations(Array.isArray(data) ? data : []);
+
+      if (userData.selectedPackage) {
+        loadExistingPackToEdit(userData.selectedPackage);
+      } else {
+        setMode("add");
+      }
+    } catch (err) {
+      console.error("Unable to load destinations:", err);
+      setError("Unable to load destinations. Please refresh the page.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    setItinerary(prev =>
+    getDestinations();
+
+    return () => {
+      userData.setSelectedPackage(null);
+    };
+  }, []);
+
+  useEffect(() => {
+    setItinerary((previous) =>
       Array.from(
         { length: Math.max(0, Number(days) || 0) },
         (_, index) =>
-          prev[index] || {
+          previous[index] || {
             day: index + 1,
             title: "",
             description: ""
@@ -349,342 +183,637 @@ export default function PackageCreate() {
       )
     );
   }, [days]);
+
   useEffect(() => {
-
-    getDestinations();
-
-
     return () => {
-      resetData()
+      if (previewImage.startsWith("blob:")) {
+        URL.revokeObjectURL(previewImage);
+      }
     };
-  }, [])
+  }, [previewImage]);
+
+  const validateForm = (submitMode) => {
+    if (!name.trim()) return "Please enter package name.";
+    if (!category) return "Please select package category.";
+    if (!days || Number(days) < 1) return "Please enter valid number of days.";
+    if (!price || Number(price) <= 0) return "Please enter valid package price.";
+    if (selectedDestinationIds.length === 0) return "Please select at least one destination.";
+    if (!description.trim()) return "Please enter package description.";
+
+    if (submitMode === "add" && !coverImage && !previewImage) {
+      return "Please select package cover image.";
+    }
+
+    if (!highlights.length || highlights.some((item) => !String(item).trim())) {
+      return "Please add valid package highlights.";
+    }
+
+    if (itinerary.some((item) => !item.title?.trim() || !item.description?.trim())) {
+      return "Please complete all itinerary details.";
+    }
+
+    if (
+      hotel.some(
+        (item) =>
+          !item.name?.trim() ||
+          !item.category?.trim() ||
+          !item.roomType?.trim() ||
+          !item.checkIn?.trim() ||
+          !item.checkOut?.trim()
+      )
+    ) {
+      return "Please complete all hotel details.";
+    }
+
+    if (transport.some((item) => !item.type?.trim())) {
+      return "Please enter transport type.";
+    }
+
+    if (!reportingTime) return "Please set reporting time.";
+    if (!meetingPoint.trim()) return "Please enter meeting point.";
+    if (!tourType) return "Please select tour type.";
+    if (!maxGuests || Number(maxGuests) < 1) return "Please enter valid maximum guests.";
+    if (minimumAge === "" || Number(minimumAge) < 0) return "Minimum age cannot be negative.";
+    if (!cancellationPolicy.trim()) return "Please enter cancellation policy.";
+
+    return "";
+  };
+
+  const handleAddPackage = async (submitMode = mode) => {
+    if (saving) return;
+
+    const validationError = validateForm(submitMode);
+
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+
+      const formData = new FormData();
+
+      formData.append("name", name.trim());
+      formData.append("days", Number(days));
+      formData.append("category", category);
+      formData.append("price", Number(price));
+      formData.append("description", description.trim());
+
+      formData.append("destination_ids", selectedDestinationIds.join(","));
+      formData.append("highlights", JSON.stringify(highlights));
+      formData.append("inclusions", JSON.stringify(inclusions));
+      formData.append("exclusions", JSON.stringify(exclusions));
+      formData.append("languages", JSON.stringify(languages));
+
+      let imageFile = coverImage;
+
+      // Save As New: reuse the existing package image.
+      if (
+        !(imageFile instanceof File) &&
+        submitMode === "add" &&
+        previewImage
+      ) {
+        const response = await fetch(previewImage);
+
+        if (!response.ok) {
+          throw new Error("Unable to load existing package image.");
+        }
+
+        const blob = await response.blob();
+
+        imageFile = new File(
+          [blob],
+          "package-cover.jpg",
+          { type: blob.type || "image/jpeg" }
+        );
+      }
+
+      if (imageFile instanceof File) {
+        formData.append("image", imageFile);
+      }
+
+      formData.append("itinerary", JSON.stringify(itinerary));
+      formData.append("hotel", JSON.stringify(hotel));
+      formData.append("transport", JSON.stringify(transport));
+      formData.append("reportingTime", reportingTime || "");
+      formData.append("meetingPoint", meetingPoint);
+      formData.append("tourType", tourType);
+      formData.append("maxGuests", Number(maxGuests));
+      formData.append("minimumAge", Number(minimumAge));
+      formData.append("cancellationPolicy", cancellationPolicy.trim());
+
+      if (submitMode === "edit") {
+        await updatePackage(packid, formData);
+      } else {
+        await addPackage(formData);
+      }
+
+      window.alert(
+        `Package ${submitMode === "edit" ? "updated" : "added"} successfully.`
+      );
+
+      navigate("/package/add/packagelist");
+    } catch (err) {
+      console.error("Package save failed:", err);
+      setError(
+        err.message || "Unable to save package. Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (previewImage.startsWith("blob:")) {
+      URL.revokeObjectURL(previewImage);
+    }
+
+    setCoverImage(file);
+    setPreviewImage(URL.createObjectURL(file));
+  };
+
+  const handleRemoveImage = () => {
+    if (previewImage.startsWith("blob:")) {
+      URL.revokeObjectURL(previewImage);
+    }
+
+    setCoverImage(null);
+    setPreviewImage("");
+  };
+
+  const handleSaveAsNew = () => {
+    handleAddPackage("add");
+  };
+
   return (
+    <div className="trv-package-form">
 
-    <div className='container'>
-      <div className="row">
-        <p>{mode == "edit" ? 'Update Package' : 'Create New Package'}</p>
-        <div className="col-sm-6 ">
-          <div className="card-body shadow px-4 pb-4">
-            <div className='mb-2'>
-              <label htmlFor="">Package Name</label><br />
-              <input type="text" className='form-control' placeholder='Enter Package Name' value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className='mb-2 '>
-              <label htmlFor="">Category</label><br />
-              <input type="radio" name='category' value="International"
-                checked={category === "International"}
-                onChange={(e) => setCategory(e.target.value)} />International
-              <input type="radio" name='category' value="Domestic"
-                checked={category === "Domestic"}
-                onChange={(e) => setCategory(e.target.value)} />Domestic
-            </div>
-            <div className='mb-2 '>
-              <label htmlFor="">Days:</label><br />
-              <input type="text" className='form-control' placeholder='Days' value={days} onChange={(e) => setDays(e.target.value)} />
-            </div>
-            <div className='mb-2 '>
-              <label htmlFor="">Price:</label><br />
-              <input type="text" className='form-control' placeholder='Total Amount' value={price} onChange={(e) => setPrice(e.target.value)} />
-            </div>
-            <div className='mb-2 '>
-              <label className="form-label">Package Cover Image</label>
+      <div className="trv-package-form-heading">
+        <div>
+          <span className="trv-package-form-eyebrow">
+            PACKAGE DETAILS
+          </span>
+          <h3>{mode === "edit" ? "Update Package" : "Create New Package"}</h3>
+          <p>
+            Add the package information, destinations, itinerary and travel arrangements.
+          </p>
+        </div>
+      </div>
 
-              <input
-                type="file"
-                className="form-control"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => {
-                  const file = e.target.files[0];
+      {error && (
+        <div className="trv-package-form-error">
+          <i className="bi bi-exclamation-circle"></i>
+          <span>{error}</span>
+          <button type="button" onClick={() => setError("")}>
+            <i className="bi bi-x-lg"></i>
+          </button>
+        </div>
+      )}
 
-                  if (file) {
-                    setCoverImage(file);
-                    setPreviewImage(URL.createObjectURL(file));
-                  }
-                }}
-              />
+      {loading ? (
+        <div className="trv-package-form-loading">
+          <div className="trv-package-form-spinner"></div>
+          <p>Loading package information...</p>
+        </div>
+      ) : (
+        <>
+          <div className="trv-package-form-grid">
 
-              {previewImage && (
-                <div className="mt-3">
-                  <img
-                    src={previewImage}
-                    alt="Package Cover Preview"
-                    style={{
-                      width: "200px",
-                      height: "120px",
-                      objectFit: "cover",
-                      borderRadius: "8px"
-                    }}
-                  />
+            {/* LEFT COLUMN */}
+            <div className="trv-package-form-column">
 
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-danger ms-2"
-                    onClick={() => {
-                      setCoverImage(null);
-                      setPreviewImage("");
-                    }}
-                  >
-                    Remove
-                  </button>
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-info-circle"></i>
+                  </span>
+                  <div>
+                    <h4>Basic Information</h4>
+                    <p>Enter the main details of your tour package.</p>
+                  </div>
                 </div>
-              )}
-            </div>
-            <div>
 
-              <div className="mb-3">
+                <div className="trv-form-field">
+                  <label>Package Name <span>*</span></label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Paris Explorer"
+                  />
+                </div>
 
-                <label className="form-label fw-bold">
-                  Select Destinations
-                </label>
+                <div className="trv-form-field">
+                  <label>Package Category <span>*</span></label>
 
-                <input
-                  type="text"
-                  className="form-control mb-2"
-                  placeholder="Search destinations..."
-                  value={searchDestination}
-                  onChange={(e) => setSearchDestination(e.target.value)}
-                />
+                  <div className="trv-category-options">
+                    {["International", "Domestic"].map((item) => (
+                      <label
+                        key={item}
+                        className={`trv-category-option ${category === item ? "selected" : ""}`}
+                      >
+                        <input
+                          type="radio"
+                          name="category"
+                          value={item}
+                          checked={category === item}
+                          onChange={(e) => setCategory(e.target.value)}
+                        />
+                        <i className={`bi ${item === "International" ? "bi-globe2" : "bi-geo-alt"}`}></i>
+                        {item}
+                      </label>
+                    ))}
+                  </div>
+                </div>
 
-                <div
-                  className="border rounded p-3"
-                  style={{
-                    maxHeight: "250px",
-                    overflowY: "auto"
-                  }}
-                >
-                  {filteredDestinations.map(item => (
-                    <div className="form-check mb-2" key={item.id}>
+                <div className="trv-form-two-columns">
+                  <div className="trv-form-field">
+                    <label>Duration (Days) <span>*</span></label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={days}
+                      onChange={(e) => setDays(e.target.value)}
+                      placeholder="Number of days"
+                    />
+                  </div>
 
+                  <div className="trv-form-field">
+                    <label>Package Price <span>*</span></label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      placeholder="Enter price"
+                    />
+                  </div>
+                </div>
+
+                <div className="trv-form-field">
+                  <label>Package Cover Image <span>*</span></label>
+
+                  <label className="trv-image-upload">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleImageChange}
+                    />
+                    <i className="bi bi-cloud-arrow-up"></i>
+                    <strong>Choose a cover image</strong>
+                    <small>JPG, PNG or WebP</small>
+                  </label>
+
+                  {previewImage && (
+                    <div className="trv-image-preview">
+                      <img src={previewImage} alt="Package cover preview" />
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        title="Remove image"
+                      >
+                        <i className="bi bi-trash"></i>
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-geo-alt"></i>
+                  </span>
+                  <div>
+                    <h4>Destinations</h4>
+                    <p>Select the destinations included in this package.</p>
+                  </div>
+                </div>
+
+                <div className="trv-form-field">
+                  <label>Search Destinations</label>
+                  <div className="trv-destination-search">
+                    <i className="bi bi-search"></i>
+                    <input
+                      type="text"
+                      value={searchDestination}
+                      onChange={(e) => setSearchDestination(e.target.value)}
+                      placeholder="Search by destination name..."
+                    />
+                  </div>
+                </div>
+
+                <div className="trv-destination-list">
+                  {filteredDestinations.map((item) => (
+                    <label className="trv-destination-option" key={item.id}>
                       <input
-                        className="form-check-input"
                         type="checkbox"
-                        id={`destination-${item.id}`}
                         checked={selectedDestinationIds.some(
-                          id => Number(id) === Number(item.id)
+                          (id) => Number(id) === Number(item.id)
                         )}
                         onChange={() => handleDestinationChange(item.id)}
                       />
-
-                      <label
-                        className="form-check-label"
-                        htmlFor={`destination-${item.id}`}
-                      >
-                        {item.name}
-                        <small className="text-muted ms-2">
-                          (ID: {item.id})
-                        </small>
-                      </label>
-
-                    </div>
+                      <span>{item.name}</span>
+                      <small>{item.country || ""}</small>
+                    </label>
                   ))}
 
                   {filteredDestinations.length === 0 && (
-                    <p className="text-muted mb-0">
+                    <p className="trv-no-destinations">
                       No destinations found.
                     </p>
                   )}
                 </div>
 
-                <div className="mt-2">
-                  <small className="text-muted">
-                    Selected destinations: {(selectedDestinationIds || []).length}
-                  </small>
+                <div className="trv-selected-destinations">
+                  <i className="bi bi-check-circle"></i>
+                  {selectedDestinationIds.length} destination(s) selected
+                </div>
+              </section>
+
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-card-text"></i>
+                  </span>
+                  <div>
+                    <h4>Package Description</h4>
+                    <p>Describe what customers can expect from this tour.</p>
+                  </div>
                 </div>
 
-              </div>
+                <div className="trv-form-field">
+                  <label>Description <span>*</span></label>
+                  <textarea
+                    rows="6"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Write a detailed package description..."
+                  />
+                </div>
+              </section>
 
-            </div>
-          </div>
-          <div className='mb-2 '>
-            <label htmlFor="">Description:</label><br />
-            <textarea name="" id="" placeholder='Description' style={{ width: "100%" }} value={description} onChange={(e) => setDescription(e.target.value)}></textarea>
-          </div>
-          <div className='mb-2 '>
-            <label className="form-label">
-              Reporting Time
-            </label>
-            <input
-              type="time"
-              className="form-control"
-              value={reportingTime || ""}
-              onChange={(e) => setReportingTime(e.target.value)}
-            />
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-clock"></i>
+                  </span>
+                  <div>
+                    <h4>Tour Information</h4>
+                    <p>Specify the tour arrangements and requirements.</p>
+                  </div>
+                </div>
 
-          </div>
-          <div className='mb-2 '>
-            <label className="form-label">
-              Meeting Point
-            </label>
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Enter meeting point"
-              value={meetingPoint}
-              onChange={e => setMeetingPoint(e.target.value)}
-            />
-          </div>
-          <div className='mb-2 '>
-            <label className="form-label">
-              Tour Type
-            </label>
-            <select
-              className="form-select"
-              value={tourType}
-              onChange={e => setTourType(e.target.value)}
-            >
-              <option value="Friends & Family">Friends & Family</option>
-              <option value="Group Tour">Group Tour</option>
-              <option value="Private Tour">Private Tour</option>
-              <option value="Couple Tour">Couple Tour</option>
-              <option value="Adventure Tour">Adventure Tour</option>
-              <option value="Corporate Tour">Corporate Tour</option>
-              <option value="Family Tour">Family Tour</option>
-            </select>
-          </div>
-          <div className='mb-2 '>
-            <label className="form-label">
-              Maximum Guests
-            </label>
-            <input
-              type="number"
-              min="1"
-              className="form-control"
-              value={maxGuests}
-              onChange={e => setMaxGuests(Number(e.target.value))}
-            />
-          </div>
-          <div className='mb-2 '>
-            <label className="form-label">
-              Minimum Age
-            </label>
-            <input
-              type="number"
-              min="0"
-              className="form-control"
-              value={minimumAge}
-              onChange={e => setMinimumAge(Number(e.target.value))}
-            />
-          </div>
+                <div className="trv-form-two-columns">
+                  <div className="trv-form-field">
+                    <label>Reporting Time <span>*</span></label>
+                    <input
+                      type="time"
+                      value={reportingTime}
+                      onChange={(e) => setReportingTime(e.target.value)}
+                    />
+                  </div>
 
-          <div className='mb-2 '></div>
+                  <div className="trv-form-field">
+                    <label>Maximum Guests <span>*</span></label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={maxGuests}
+                      onChange={(e) => setMaxGuests(e.target.value)}
+                    />
+                  </div>
+                </div>
 
+                <div className="trv-form-field">
+                  <label>Meeting Point <span>*</span></label>
+                  <input
+                    type="text"
+                    value={meetingPoint}
+                    onChange={(e) => setMeetingPoint(e.target.value)}
+                    placeholder="Enter meeting point"
+                  />
+                </div>
 
-        </div>
+                <div className="trv-form-two-columns">
+                  <div className="trv-form-field">
+                    <label>Tour Type</label>
+                    <select
+                      value={tourType}
+                      onChange={(e) => setTourType(e.target.value)}
+                    >
+                      <option>Friends & Family</option>
+                      <option>Group Tour</option>
+                      <option>Private Tour</option>
+                      <option>Couple Tour</option>
+                      <option>Adventure Tour</option>
+                      <option>Corporate Tour</option>
+                      <option>Family Tour</option>
+                    </select>
+                  </div>
 
-
-
-
-        <div className="col-sm-6 ">
-
-          <div className='mb-2 '>
-            <ArrayInput
-              label="Package Highlights"
-              items={highlights}
-              setItems={setHighlights}
-              placeholder="Enter package highlight"
-            />
-          </div>
-          <div className='mb-2 '>
-            <ArrayInput
-              label="Inclusions"
-              items={inclusions}
-              setItems={setInclusions}
-              placeholder="Enter package inclusion"
-            />
-          </div>
-          <div className='mb-2 '>
-            <ArrayInput
-              label="Exclusions"
-              items={exclusions}
-              setItems={setExclusions}
-              placeholder="Enter package exclusion"
-            />
-          </div>
-          <div className='mb-2 '>
-            <ArrayInput
-              label="Languages"
-              items={languages}
-              setItems={setLanguages}
-              placeholder="Enter supported language"
-            />
-          </div>
-          <div className='mb-2 '>
-
-            {/* <div className="mb-3">
-              <label className="form-label">Package Duration (Days)</label>
-
-              <input
-                type="number"
-                className="form-control"
-                min="1"
-                value={days}
-                onChange={(e) => setDays(Number(e.target.value))}
-              />
+                  <div className="trv-form-field">
+                    <label>Minimum Age</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={minimumAge}
+                      onChange={(e) => setMinimumAge(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </section>
             </div>
 
-            <ItineraryInput
-              days={days}
-              items={itinerary}
-              setItems={setItinerary}
-            /> */}
+            {/* RIGHT COLUMN */}
+            <div className="trv-package-form-column">
 
-            <ItineraryInput
-              days={days}
-              items={itinerary}
-              setItems={setItinerary}
-            />
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-stars"></i>
+                  </span>
+                  <div>
+                    <h4>Package Highlights</h4>
+                    <p>What makes this tour special?</p>
+                  </div>
+                </div>
 
+                <ArrayInput
+                  label="Package Highlights"
+                  items={highlights}
+                  setItems={setHighlights}
+                  placeholder="Enter package highlight"
+                />
+              </section>
+
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-check2-circle"></i>
+                  </span>
+                  <div>
+                    <h4>Inclusions & Exclusions</h4>
+                    <p>Specify what is and isn't included in the package.</p>
+                  </div>
+                </div>
+
+                <div className="trv-package-subsection">
+                  <ArrayInput
+                    label="Inclusions"
+                    items={inclusions}
+                    setItems={setInclusions}
+                    placeholder="Enter package inclusion"
+                  />
+                </div>
+
+                <div className="trv-package-subsection">
+                  <ArrayInput
+                    label="Exclusions"
+                    items={exclusions}
+                    setItems={setExclusions}
+                    placeholder="Enter package exclusion"
+                  />
+                </div>
+              </section>
+
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-translate"></i>
+                  </span>
+                  <div>
+                    <h4>Languages</h4>
+                    <p>Languages supported during the tour.</p>
+                  </div>
+                </div>
+
+                <ArrayInput
+                  label="Supported Languages"
+                  items={languages}
+                  setItems={setLanguages}
+                  placeholder="Enter language"
+                />
+              </section>
+
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-calendar3"></i>
+                  </span>
+                  <div>
+                    <h4>Day-wise Itinerary</h4>
+                    <p>Add activities and descriptions for each day.</p>
+                  </div>
+                </div>
+
+                <ItineraryInput
+                  days={days}
+                  items={itinerary}
+                  setItems={setItinerary}
+                />
+              </section>
+
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-building"></i>
+                  </span>
+                  <div>
+                    <h4>Hotel Details</h4>
+                    <p>Specify accommodation arrangements.</p>
+                  </div>
+                </div>
+
+                <HotelInput
+                  destinations={destinations}
+                  selectedDestinationIds={selectedDestinationIds}
+                  hotel={hotel}
+                  setHotel={setHotel}
+                />
+              </section>
+
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-bus-front"></i>
+                  </span>
+                  <div>
+                    <h4>Transport Details</h4>
+                    <p>Specify the transportation arrangements.</p>
+                  </div>
+                </div>
+
+                <TransportInput
+                  transport={transport}
+                  setTransport={setTransport}
+                />
+              </section>
+
+              <section className="trv-package-section">
+                <div className="trv-package-section-heading">
+                  <span className="trv-package-section-icon">
+                    <i className="bi bi-shield-check"></i>
+                  </span>
+                  <div>
+                    <h4>Cancellation Policy</h4>
+                    <p>Explain the cancellation and refund conditions.</p>
+                  </div>
+                </div>
+
+                <div className="trv-form-field">
+                  <label>Cancellation Policy <span>*</span></label>
+                  <textarea
+                    rows="4"
+                    value={cancellationPolicy}
+                    onChange={(e) => setCancellationPolicy(e.target.value)}
+                    placeholder="Enter cancellation policy..."
+                  />
+                </div>
+              </section>
+            </div>
           </div>
 
-          <div className='mb-2 '>
-            <HotelInput
-              destinations={destinations}
-              selectedDestinationIds={selectedDestinationIds}
-              hotel={hotel}
-              setHotel={setHotel}
-            />
-          </div>
-
-          <div className='mb-2 '>
-            <TransportInput
-              transport={transport}
-              setTransport={setTransport}
-            />
-          </div>
-          <div className='mb-2 '>
-            <label className="form-label">
-              Cancellation Policy
-            </label>
-            <textarea
-              className="form-control"
-              rows="3"
-              placeholder="Enter cancellation policy"
-              value={cancellationPolicy}
-              onChange={e => setCancellationPolicy(e.target.value)}
-            />
-          </div>
-          <div className='mb-2 '>
+          <div className="trv-package-form-actions">
             <button
-              className="btn btn-primary bgTeal"
+              type="button"
+              className="trv-package-submit"
               onClick={() => handleAddPackage(mode)}
+              disabled={saving}
             >
-              {mode === "edit" ? "Update Package" : "Add Package"}
+              {saving ? (
+                <>
+                  <i className="bi bi-arrow-repeat"></i>
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <i className="bi bi-check2-circle"></i>
+                  {mode === "edit" ? "Update Package" : "Create Package"}
+                </>
+              )}
             </button>
 
-            <button
-              className="btn btn-primary bgTeal m-1"
-              onClick={() => handleAddPackage("add")}
-              style={{ display: mode === "edit" ? "block" : "none" }}
-            >
-              Save As New Package
-            </button>
+            {mode === "edit" && (
+              <button
+                type="button"
+                className="trv-package-save-new"
+                onClick={handleSaveAsNew}
+                disabled={saving}
+              >
+                <i className="bi bi-copy"></i>
+                Save As New Package
+              </button>
+            )}
           </div>
-        </div>
-
-
-      </div>
-
+        </>
+      )}
     </div>
-
-  )
+  );
 }

@@ -1,319 +1,314 @@
-import '../../css/style.css'
-// import image2 from '../../assets/slider/image2.jpg'
+
+import '../../css/style.css';
+import '../../css/style2.css';
+
 import { useContext, useEffect, useState } from 'react';
 import UserContext from '../UserContext';
 import { useNavigate } from 'react-router-dom';
 import { BASE_URL } from '../../api/api';
 import { getPackagesByRole } from '../../api/packageApi';
 import PackageFilter from './PackageFilter';
+
 export default function Packages() {
+    const userData = useContext(UserContext);
+    const userRole = userData.userRole;
 
-
-    const userData = useContext(UserContext)
-    const [userRole, setUserRole] = useState(userData.userRole)
-    // const packages = userData.places.slice(0, 12);
-    const [packages, setPackages] = useState([])
-    const navigate = useNavigate()
-    // const role = localStorage.getItem("role");
-    const [searchKey, setSearchKey] = useState("")
+    const [packages, setPackages] = useState([]);
     const [destinationOptions, setDestinationOptions] = useState([]);
     const [categoryOptions, setCategoryOptions] = useState([]);
+
     const [filters, setFilters] = useState({
-        keyword: "",
-        destination_id: "",
-        category: "",
-        min_price: "",
-        max_price: "",
-        min_days: "",
-        max_days: "",
-        min_rating: ""
+        keyword: '',
+        destination_id: '',
+        category: '',
+        min_price: '',
+        max_price: '',
+        min_days: '',
+        max_days: '',
+        min_rating: ''
     });
-    const [loading, setLoading] = useState(false);
-    // const [destinationFilter, setDestinationFilter] = useState("");
-    // const [durationFilter, setDurationFilter] = useState("");
-    // const [budgetFilter, setBudgetFilter] = useState("");
-    // const [sortBy, setSortBy] = useState("latest");
 
-    // useEffect(() => {
-    //     window.scrollTo(0, 0);
-    //     handlePackages()
-    // }, [])
+    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
 
+    // Fetch packages whenever the user role changes
     useEffect(() => {
         window.scrollTo(0, 0);
 
         const fetchPackages = async () => {
-            // console.log("Current userRole:", userRole);
+            setLoading(true);
 
             try {
-
                 const data = await getPackagesByRole(userRole);
-                console.log("Packages received:", data);
-                setPackages(data || []);
+                const packageList = data || [];
 
+                setPackages(packageList);
+
+                // Build filter options from the returned packages
                 const destinations = new Map();
                 const categories = new Set();
 
-                (data || []).forEach((p) => {
-                    p.destination?.forEach((d) => {
-                        destinations.set(d.id, d);
+                packageList.forEach((pack) => {
+                    pack.destination?.forEach((destination) => {
+                        destinations.set(destination.id, destination);
                     });
 
-                    if (p.category) {
-                        categories.add(p.category);
+                    if (pack.category) {
+                        categories.add(pack.category);
                     }
                 });
 
                 setDestinationOptions(Array.from(destinations.values()));
                 setCategoryOptions(Array.from(categories));
 
-
-
-
-
-
-
-
             } catch (err) {
-                console.error("Failed to fetch packages:", err.message);
+                console.error('Failed to fetch packages:', err);
+                setPackages([]);
+            } finally {
+                setLoading(false);
             }
         };
 
         fetchPackages();
     }, [userRole]);
 
-    const handlePackages = async () => {
-        console.log("fetching DB")
-        try {
-
-            const data = await getPackagesByRole(userRole)
-            setPackages(data)
-            // userData.setPlaces(data)
-            // packages = data;            
-        } catch (err) {
-            console.log(err.message);
-        }
-    };
-    // Handle filter input changes
-    const handleFilterChange = (e) => {
-
-        const { name, value } = e.target;
-
+    // Update filter values
+    const handleFilterChange = (name, value) => {
         setFilters((prev) => ({
             ...prev,
             [name]: value
         }));
     };
 
-
     // Apply filters
     const handleSearch = async () => {
-        console.log("Selected filters:", filters);
-        console.log("User role:", userRole);
-
         setLoading(true);
 
         try {
             const data = await getPackagesByRole(userRole, filters);
-            console.log("Filtered packages:", data);
             setPackages(data || []);
         } catch (err) {
-            console.error("Package filtering failed:", err);
+            console.error('Package filtering failed:', err);
             setPackages([]);
         } finally {
             setLoading(false);
         }
     };
-
 
     // Clear filters
     const handleClear = async () => {
-
         const emptyFilters = {
-            keyword: "",
-            destination_id: "",
-            category: "",
-            min_price: "",
-            max_price: "",
-            min_days: "",
-            max_days: "",
-            min_rating: ""
+            keyword: '',
+            destination_id: '',
+            category: '',
+            min_price: '',
+            max_price: '',
+            min_days: '',
+            max_days: '',
+            min_rating: ''
         };
 
         setFilters(emptyFilters);
-
         setLoading(true);
 
         try {
-
             const data = await getPackagesByRole(userRole);
-
             setPackages(data || []);
-
         } catch (err) {
-
-            console.error("Failed to reset packages:", err);
-
+            console.error('Failed to reset packages:', err);
             setPackages([]);
-
         } finally {
             setLoading(false);
         }
     };
-    // const filteredPackages = packages.filter((p) => {
-    //     const search = searchKey.toLowerCase().trim();
 
-    //     return (
-    //         p.packageName?.toLowerCase().includes(search) ||
-    //         p.name?.toLowerCase().includes(search) ||
-    //         p.category?.toLowerCase().includes(search) ||
-    //         p.destination?.some((d) =>
-    //             d.city?.toLowerCase().includes(search) ||
-    //             d.country?.toLowerCase().includes(search)
-    //         )
-    //     );
-    // });
+    return (
+        <main className="trv-packages-page">
 
-    return (<>
-        <div >
+            {/* Page heading */}
+            <section className="trv-packages-heading">
+                <div className="container">
+                    <span className="trv-packages-eyebrow">
+                        EXPLORE THE WORLD
+                    </span>
 
+                    <h1>Find Your Next Adventure</h1>
 
-            {/* <div className='container '>
-                <div className='row'>
-                    <div className='col-sm-2'>
-                        <div style={{ display: 'flex' }} className='align-items-center text-center'>
-                            <i className="bi bi-geo-alt pkIcons"></i>
-                            <div><span>Destination</span><br />
-                                <select name="" id="">
-                                    <option value="">South Africs</option>
-                                    <option value="">Paris</option>
-                                    <option value="">UAE</option>
-                                    <option value="">Sydny</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='col-sm-2'>
-                        <div style={{ display: 'flex' }} className='align-items-center text-center'>
-                            <i className="bi bi-clock pkIcons"></i>
-                            <div><span>Duration</span><br />
-                                <select name="" id="">
-                                    <option value="">One Week</option>
-                                    <option value="">Three Days</option>
-                                    <option value="">One Day</option>
-                                    <option value="">10 Days</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className='col-sm-2'>
-                        <div style={{ display: 'flex' }} className='align-items-center text-center'>
-                            <i className="bi bi-currency-dollar pkIcons"></i>
-                            <div><span>Budget</span><br />
-                                <select name="" id="">
-                                    <option value="">0 - 10000</option>
-                                    <option value="">10001-100000</option>
-                                    <option value="">100000 and </option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className='col-sm-2'>
-                        <div style={{ display: 'flex' }} className='align-items-center text-center'>
-                            <i className="bi bi-sun pkIcons"></i>
-                            <div><span>Travel Type</span><br />
-                                <select name="" id="">
-                                    <option value="">Car</option>
-                                    <option value="">Bus</option>
-                                    <option value="">Flight</option>
-                                    <option value="">Treking</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className='col-sm-2'>
-                        <div style={{ display: 'flex' }} className='align-items-center text-center'>
-                            <i className="bi bi-sort-down pkIcons"></i>
-                            <div><span>SOry by</span><br />
-                                <select name="" id="">
-                                    <option value="">Latest</option>
-                                    <option value="">Popular</option>
-                                    <option value="">Low to High</option>
-                                    <option value="">High to Low</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
+                    <p>
+                        Discover exciting destinations and carefully planned
+                        travel experiences.
+                    </p>
                 </div>
+            </section>
 
-            </div> */}
-            <div className='container '>
-                <PackageFilter
-                    filters={filters}
-                    onFilterChange={(name, value) =>
-                        setFilters(prev => ({
-                            ...prev,
-                            [name]: value
-                        }))
-                    }
-                    onSearch={handleSearch}
-                    onClear={handleClear}
-                    destinations={destinationOptions}
-                    categories={categoryOptions}
-                    loading={loading}
-                />
-            </div>
-            <div className='container'>
-                <div className='container'>
-                    <div className='row' style={{ display: 'flex', flexWrap: 'wrap' }}>
+            {/* Package filters */}
+            <section className="trv-packages-filter-section">
+                <div className="container">
+                    <PackageFilter
+                        filters={filters}
+                        onFilterChange={handleFilterChange}
+                        onSearch={handleSearch}
+                        onClear={handleClear}
+                        destinations={destinationOptions}
+                        categories={categoryOptions}
+                        loading={loading}
+                    />
+                </div>
+            </section>
 
-                        {packages.length > 0 ? (
-                            packages.map((p) => (
-                                <Card
-                                    key={p.id}
-                                    pack={p}
-                                    path={BASE_URL}
-                                // select={userData.setSelectedPackage}
-                                />
-                            ))
-                        ) : (
-                            <div className="col-12 text-center py-5">
-                                <h5>No packages found</h5>
-                                <p className="text-muted">
-                                    Try searching with another package name or destination.
-                                </p>
-                            </div>
+            {/* Package listing */}
+            <section className="trv-packages-list-section">
+                <div className="container">
+
+                    <div className="trv-packages-list-heading">
+                        <div>
+                            <span className="trv-packages-eyebrow">
+                                OUR COLLECTION
+                            </span>
+                            <h2>Explore Packages</h2>
+                        </div>
+
+                        {!loading && (
+                            <span className="trv-packages-count">
+                                {packages.length} {packages.length === 1
+                                    ? 'package'
+                                    : 'packages'}
+                            </span>
                         )}
-
                     </div>
+
+                    {loading ? (
+                        <div className="trv-packages-message">
+                            <div className="trv-packages-loader"></div>
+                            <p>Finding the best packages for you...</p>
+                        </div>
+                    ) : packages.length > 0 ? (
+                        <div className="trv-packages-grid">
+                            {packages.map((pack) => (
+                                <PackageItem
+                                    key={pack.id}
+                                    pack={pack}
+                                    path={BASE_URL}
+                                    onClick={() =>
+                                        navigate(`/packages/view/${pack.id}`)
+                                    }
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="trv-packages-empty">
+                            <div className="trv-packages-empty-icon">
+                                <i className="bi bi-compass"></i>
+                            </div>
+
+                            <h3>No packages found</h3>
+
+                            <p>
+                                We couldn't find any packages matching your
+                                search. Try changing your filters.
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={handleClear}
+                                className="trv-packages-reset-btn"
+                            >
+                                Clear Filters
+                            </button>
+                        </div>
+                    )}
+
                 </div>
+            </section>
+
+        </main>
+    );
+}
+
+function PackageItem({ pack, path, onClick }) {
+    const coverImage = pack.coverImage
+        ? `${path.replace(/\/+$/, '')}/${pack.coverImage.replace(/^\/+/, '')}`
+        : '';
+
+    const packageName = pack.packageName || pack.name || 'Travel Package';
+
+    const destinationText = pack.destination?.length > 0
+        ? `${pack.destination[0].city || ''}${pack.destination[0].country
+            ? `, ${pack.destination[0].country}`
+            : ''}`
+        : 'Destination not specified';
+
+    return (
+        <article
+            className="trv-package-item"
+            role="button"
+            tabIndex={0}
+            onClick={onClick}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onClick();
+                }
+            }}
+        >
+            <div className="trv-package-image-wrapper">
+                {coverImage ? (
+                    <img
+                        src={coverImage}
+                        alt={packageName}
+                        className="trv-package-image"
+                        loading="lazy"
+                    />
+                ) : (
+                    <div className="trv-package-image-placeholder">
+                        <i className="bi bi-image"></i>
+                    </div>
+                )}
+
+                <span className="trv-package-category">
+                    {pack.category || 'Travel'}
+                </span>
             </div>
 
-        </div>
-    </>)
-}
-function Card({ pack, path }) {
-    const navigate = useNavigate()
-    const coverImage = pack.coverImage
-        ? `${path.replace(/\/+$/, "")}/${pack.coverImage.replace(/^\/+/, "")}`
-        : ""
-    return <div className="col-sm-3 placeCard" onClick={(e) => {
-        // select(pack);
-        navigate("/packages/view/" + pack.id)
-    }}>
-        <img src={coverImage} alt={pack.packageName} className='placeImg' />
-        <div className="placeCardText">
-            <p className='pTitleTxt'>{pack.packageName}</p>
-            <p className='pLocTxr'>
-                {pack.destination?.length > 0
-                    ? `${pack.destination[0].city} | ${pack.destination[0].country}`
-                    : "Destination not specified"}
-            </p>
-        </div>
-    </div>
+            <div className="trv-package-content">
+                <p className="trv-package-location">
+                    <i className="bi bi-geo-alt"></i>
+                    {destinationText}
+                </p>
 
+                <h3>{packageName}</h3>
+
+                <div className="trv-package-meta">
+                    {pack.days && (
+                        <span>
+                            <i className="bi bi-clock"></i>
+                            {pack.days} Days
+                        </span>
+                    )}
+
+                    {pack.rating && (
+                        <span>
+                            <i className="bi bi-star-fill"></i>
+                            {pack.rating}
+                        </span>
+                    )}
+                </div>
+
+                <div className="trv-package-bottom">
+                    {pack.price != null && (
+                        <p className="trv-package-price">
+                            <span>Starting from</span>
+                            <strong>
+                                ₹{Number(pack.price.offer).toLocaleString('en-IN')}
+                            </strong>
+                        </p>
+                    )}
+
+                    <span className="trv-package-explore">
+                        Explore <i className="bi bi-arrow-right"></i>
+                    </span>
+                </div>
+            </div>
+        </article>
+    );
 }

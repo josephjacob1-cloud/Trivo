@@ -1,206 +1,496 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
-import UserContext from '../UserContext'
-import { useNavigate } from 'react-router-dom';
-import { getDestinationImageById, addDestinationImage, updateDestinationImage, deleteDestinationImage } from '../../api/destinationImageApi';
-import '../../css/style.css';
-import { BASE_URL } from '../../api/api';
+
+import React, { useContext, useEffect, useRef, useState } from "react";
+import UserContext from "../UserContext";
+import { useNavigate } from "react-router-dom";
+import {
+    getDestinationImageById,
+    addDestinationImage,
+    updateDestinationImage,
+    deleteDestinationImage
+} from "../../api/destinationImageApi";
+import { BASE_URL } from "../../api/api";
+import "../../css/style2.css";
 
 export default function DestinationImages() {
-    const destination = useContext(UserContext).destination;
-    const navigate = useNavigate()
-    const [name, setName] = useState("")
-    const [order, setOrder] = useState(0);
+    const userData = useContext(UserContext);
+    const destination = userData.destination || {};
+    const navigate = useNavigate();
+
+    const [name, setName] = useState("");
+    const [order, setOrder] = useState(1);
     const [isPrimary, setIsPrimary] = useState(false);
-    const [collection, setCollection] = useState([])
+    const [collection, setCollection] = useState([]);
     const [image, setImage] = useState(null);
     const [preview, setPreview] = useState(null);
     const [mode, setMode] = useState("");
-    const [imageID, setImageID] = useState(0)
+    const [imageID, setImageID] = useState(null);
+
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [updatingID, setUpdatingID] = useState(null);
+    const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("");
+
     const fileInputRef = useRef(null);
-    const handleImageChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setImage(file);
-            setPreview(URL.createObjectURL(file));
+
+    const loadDestinationImages = async () => {
+        if (!destination.id) return;
+
+        try {
+            setLoading(true);
+            const data = await getDestinationImageById(destination.id);
+            const images = Array.isArray(data) ? data : [];
+
+            setCollection(images);
+
+            const maxOrder = images.length
+                ? Math.max(...images.map(item => Number(item.display_order) || 0))
+                : 0;
+
+            setOrder(maxOrder + 1);
+        } catch (error) {
+            setMessage(error?.message || "Unable to load destination images.");
+            setMessageType("error");
+        } finally {
+            setLoading(false);
         }
     };
 
-    const loadDestinationImages = async () => {
-
-        console.log("dest id " + destination.id)
-        try {
-            const data = await getDestinationImageById(destination.id);
-            setCollection(data)
-
-
-            const maxOrder = collection.length > 0
-                ? Math.max(...collection.map(item => Number(item.display_order)))
-                : 0;
-            setOrder(maxOrder + 1)
-            console.log(order)
-        } catch (error) {
-            console.log(error)
-        }
-    }
-    const getDataToEdit = (prop) => {
-        resetData()
-        setMode("edit")
-        setImageID(prop.id)
-        setName(prop.alt_text);
-        setIsPrimary(prop.is_primary);
-        setOrder(prop.display_order);
-        setPreview(`${BASE_URL}${prop.image_url}`);
-        // setPreview(getAnImage(prop.image_url));
-    }
-    const deleteImage = async (prop) => {
-        try {
-            const data = await deleteDestinationImage(prop.id)
-            resetData()
-            loadDestinationImages()
-        } catch (error) {
-            console.log(error)
-        }
-    }
-    const resetData = () => {
-        setMode("")
-        setImageID(null)
-        setName("");
-        setIsPrimary(false);
-        setOrder(0);
-        setImage(null)
-        setPreview(null)
-        // fileInputRef.current.value = "";
-
-    }
-    const handleAddImage = async () => {
-        if (!image && mode != "edit") {
-            alert("Please select an image");
-            return;
-        }
-        try {
-            const formData = new FormData();
-            formData.append("alt_text", name);
-            formData.append("is_primary", isPrimary)
-            formData.append("destination_id", destination.id);
-            formData.append("display_order", order);
-            // formData.append("image", image);
-            if (image instanceof File) {
-                formData.append("image", image);
-            }
-            if (mode == "edit") {
-                const data = await updateDestinationImage(imageID, formData);
-                console.log(data)
-            } else {
-                const data = await addDestinationImage(formData);
-                console.log(data)
-            }
-            resetData()
-            loadDestinationImages()
-
-
-        } catch (error) {
-            console.log(error)
-        }
-
-    }
     useEffect(() => {
         loadDestinationImages();
+    }, [destination.id]);
 
-    }, []);
     useEffect(() => {
         return () => {
-            if (preview) {
+            if (preview?.startsWith("blob:")) {
                 URL.revokeObjectURL(preview);
             }
         };
     }, [preview]);
 
-    return (
-        <div className='container d-flex justify-content-center align-items-center'>
-            <div className="card p-4 shadow" style={{ width: '100%', maxWidth: '1200px' }}>
-                <div className="card-body">
-                    <p className='h3 card-title text-center mb-4'>Image Management</p>
+    const resetData = () => {
+        setMode("");
+        setImageID(null);
+        setName("");
+        setIsPrimary(false);
+        setImage(null);
+        setPreview(null);
+        setMessage("");
+        setMessageType("");
+        setSaving(false);
 
-                    <div>
-                        <h3>{destination.name}</h3>
-                        <div className="destinationGrid">
-                            {
-                                collection.map((prop) =>
-                                    <div key={prop.id} >
-                                        <DImageContainer data={prop} edit={getDataToEdit} remove={deleteImage}></DImageContainer>
-                                    </div>
-                                )}
-                        </div>
-                        <button className='btn btn-primary bgTeal w-100' onClick={(e) => setMode("new")}
-                            style={{ visibility: !mode ? "visible" : "hidden" }}>Add Image</button>
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
 
+    const startAddImage = () => {
+        resetData();
 
-                        <div style={{ display: mode ? "block" : "none", border: "1px solid #CCC", padding: "15px" }} >
-                            <h3>{mode == "edit" ? "Update " : "Add New "}Image</h3>
-                            <div className='mb-3'>
-                                <label htmlFor="">Upload Image :</label><br />
-                                <input type="file" className='form-control' accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} />
-                                {preview && (
-                                    <div className="mt-3">
-                                        <img
-                                            src={preview}
-                                            alt="Image Preview"
-                                            className="imagePreview"
-                                            ref={fileInputRef}
-                                            // style={{ display: mode ? "block" : "none"}}
-                                        />
-                                    </div>
-                                )}
-                            </div>
-                            <div className='mb-3'>
-                                <label htmlFor="">Image Name :</label><br />
-                                <input type="text" className='form-control' placeholder='Enter Image Name' value={name} onChange={(e) => setName(e.target.value)} />
-                            </div>
+        const maxOrder = collection.length
+            ? Math.max(...collection.map(item => Number(item.display_order) || 0))
+            : 0;
 
-                            <div className='mb-3'>
-                                <label htmlFor="">Display Order :</label><br />
-                                <input type="text" className='form-control' placeholder='Display Order' value={order} onChange={(e) => setOrder(e.target.value)} />
-                            </div>
-                            <div className='mb-3'>
-                                <label htmlFor="">Primary :&nbsp;&nbsp;</label>
-                                <input type="radio" name='primary' value="true" checked={isPrimary === true} onChange={() => setIsPrimary(true)} />Yes &nbsp;&nbsp;&nbsp;&nbsp;
-                                <input type="radio" name='primary' value="false" checked={isPrimary === false} onChange={() => setIsPrimary(false)} />No
-                            </div>
-                            <div>
-                                <button className='btn btn-primary bgTeal' onClick={(e) => handleAddImage()} >{mode == "edit" ? "Update" : "Add"}</button>
-                                <button className='btn btn-primary bgTeal m-3' onClick={(e) => resetData()} >Cancel</button>
-                            </div>
-                        </div>
-                    </div>
+        setOrder(maxOrder + 1);
+        setMode("new");
+    };
+
+    const handleImageChange = (e) => {
+        const file = e.target.files?.[0];
+
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            setMessage("Please select a JPG, PNG or WebP image.");
+            setMessageType("error");
+            e.target.value = "";
+            return;
+        }
+
+        setImage(file);
+        setPreview(URL.createObjectURL(file));
+        setMessage("");
+        setMessageType("");
+    };
+
+    const getDataToEdit = (item) => {
+        resetData();
+
+        setMode("edit");
+        setImageID(item.id);
+        setName(item.alt_text || "");
+        setIsPrimary(Boolean(item.is_primary));
+        setOrder(item.display_order ?? 1);
+        setPreview(`${BASE_URL}${item.image_url}`);
+    };
+
+    const handleDeleteImage = async (item) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete "${item.alt_text || "this image"}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setUpdatingID(item.id);
+            await deleteDestinationImage(item.id);
+
+            setCollection(prev =>
+                prev.filter(imageItem => imageItem.id !== item.id)
+            );
+
+            setMessage("Image deleted successfully.");
+            setMessageType("success");
+
+            if (imageID === item.id) {
+                resetData();
+            }
+        } catch (error) {
+            setMessage(error?.message || "Unable to delete image.");
+            setMessageType("error");
+        } finally {
+            setUpdatingID(null);
+        }
+    };
+
+    const handleAddImage = async () => {
+        if (!name.trim()) {
+            setMessage("Please enter an image name or description.");
+            setMessageType("error");
+            return;
+        }
+
+        if (!image && mode !== "edit") {
+            setMessage("Please select an image.");
+            setMessageType("error");
+            return;
+        }
+
+        if (!Number.isInteger(Number(order)) || Number(order) < 0) {
+            setMessage("Please enter a valid display order.");
+            setMessageType("error");
+            return;
+        }
+
+        if (!destination.id) {
+            setMessage("Destination information is missing.");
+            setMessageType("error");
+            return;
+        }
+
+        try {
+            setSaving(true);
+            setMessage("");
+
+            const formData = new FormData();
+            formData.append("alt_text", name.trim());
+            formData.append("is_primary", String(isPrimary));
+            formData.append("destination_id", destination.id);
+            formData.append("display_order", String(Number(order)));
+
+            if (image instanceof File) {
+                formData.append("image", image);
+            }
+
+            if (mode === "edit") {
+                await updateDestinationImage(imageID, formData);
+            } else {
+                await addDestinationImage(formData);
+            }
+
+            resetData();
+            await loadDestinationImages();
+
+            setMessage(
+                mode === "edit"
+                    ? "Image updated successfully."
+                    : "Image added successfully."
+            );
+            setMessageType("success");
+        } catch (error) {
+            setMessage(error?.message || "Unable to save image.");
+            setMessageType("error");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    if (!destination.id) {
+        return (
+            <div className="trv-destination-images-page">
+                <div className="trv-image-empty">
+                    <i className="bi bi-image"></i>
+                    <h3>No destination selected</h3>
+                    <p>Please select a destination from the destination list.</p>
+                    <button
+                        type="button"
+                        className="trv-btn-primary"
+                        onClick={() => navigate("/package/adddestination/destinationlist")}
+                    >
+                        Back to Destination List
+                    </button>
                 </div>
             </div>
-        </div>
-    )
-}
-function DImageContainer({ data, edit, remove }) {
-    return (<>
-        <div className='destinationImageContainer'>
+        );
+    }
 
-            <img src={`${BASE_URL}${data.image_url}`} alt={data.alt_text} className='destinationImage' />
-            <h5>{data.alt_text}</h5>
-            <p>Display Order:  {data.display_order}
-                <span className={data.is_primary ? "text-info" : ""} style={{ visibility: data.is_primary ? "visible" : "hidden", fontSize: '12px' }}>
-                    &nbsp;&nbsp;Primary
-                </span>
-            </p>
+    return (
+        <div className="trv-destination-images-page">
 
-            {/* Action buttons */}
-            <div className="imageActions">
-                <span onClick={(e) => edit(data)}>
-                    Edit <i className="bi bi-pencil-square text-info"></i>
-                </span>
+            <div className="trv-destination-images-header">
+                <div>
+                    <span className="trv-destination-images-eyebrow">
+                        DESTINATION MANAGEMENT
+                    </span>
+                    <h2>Image Management</h2>
+                    <p>Manage the photos displayed for this destination.</p>
+                </div>
 
-                <span onClick={(e) => remove(data)}>
-                    Delete <i className="bi bi-trash3-fill text-danger"></i>
-                </span>
+                <button
+                    type="button"
+                    className="trv-btn-secondary"
+                    onClick={() => navigate("/package/adddestination/destinationlist")}
+                >
+                    <i className="bi bi-arrow-left"></i>
+                    Back to Destinations
+                </button>
             </div>
 
-        </div>
+            <div className="trv-image-destination-info">
+                <div className="trv-image-destination-icon">
+                    <i className="bi bi-geo-alt"></i>
+                </div>
+                <div>
+                    <span>Selected Destination</span>
+                    <h3>{destination.name}</h3>
+                    <p>
+                        {[destination.city, destination.country]
+                            .filter(Boolean)
+                            .join(", ")}
+                    </p>
+                </div>
+            </div>
 
-    </>)
+            {message && (
+                <div className={`trv-image-message ${messageType}`}>
+                    {message}
+                </div>
+            )}
+
+            <div className="trv-image-gallery-section">
+                <div className="trv-image-gallery-heading">
+                    <div>
+                        <h3>Destination Images</h3>
+                        <p>{collection.length} images available</p>
+                    </div>
+
+                    {!mode && (
+                        <button
+                            type="button"
+                            className="trv-btn-primary"
+                            onClick={startAddImage}
+                        >
+                            <i className="bi bi-plus-lg"></i>
+                            Add Image
+                        </button>
+                    )}
+                </div>
+
+                {loading ? (
+                    <div className="trv-image-loading">
+                        <span className="trv-spinner"></span>
+                        <p>Loading images...</p>
+                    </div>
+                ) : collection.length === 0 ? (
+                    <div className="trv-image-empty">
+                        <i className="bi bi-images"></i>
+                        <h3>No images added yet</h3>
+                        <p>Add destination photos to make this destination more attractive.</p>
+                        {!mode && (
+                            <button
+                                type="button"
+                                className="trv-btn-primary"
+                                onClick={startAddImage}
+                            >
+                                Add First Image
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <div className="trv-destination-image-grid">
+                        {collection.map(item => (
+                            <div className="trv-destination-image-item" key={item.id}>
+                                <div className="trv-destination-image-frame">
+                                    <img
+                                        src={`${BASE_URL}${item.image_url}`}
+                                        alt={item.alt_text || destination.name}
+                                    />
+
+                                    {item.is_primary && (
+                                        <span className="trv-image-primary-label">
+                                            <i className="bi bi-star-fill"></i>
+                                            Primary
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="trv-destination-image-details">
+                                    <h4 title={item.alt_text}>
+                                        {item.alt_text || "Untitled image"}
+                                    </h4>
+                                    <p>Display order: {item.display_order}</p>
+
+                                    <div className="trv-destination-image-actions">
+                                        <button
+                                            type="button"
+                                            onClick={() => getDataToEdit(item)}
+                                            disabled={updatingID === item.id}
+                                        >
+                                            <i className="bi bi-pencil-square"></i>
+                                            Edit
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="delete"
+                                            onClick={() => handleDeleteImage(item)}
+                                            disabled={updatingID === item.id}
+                                        >
+                                            <i className="bi bi-trash3"></i>
+                                            {updatingID === item.id ? "Deleting..." : "Delete"}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {mode && (
+                <div className="trv-image-form-section">
+                    <div className="trv-image-form-heading">
+                        <div>
+                            <span>IMAGE DETAILS</span>
+                            <h3>{mode === "edit" ? "Update Image" : "Add New Image"}</h3>
+                        </div>
+
+                        <button
+                            type="button"
+                            className="trv-image-close"
+                            onClick={resetData}
+                            aria-label="Close image form"
+                        >
+                            <i className="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+
+                    <div className="trv-image-form-grid">
+
+                        <div className="trv-image-upload-area">
+                            <label htmlFor="destination-image-upload">
+                                Upload Image {mode !== "edit" && <span>*</span>}
+                            </label>
+
+                            <input
+                                ref={fileInputRef}
+                                id="destination-image-upload"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={handleImageChange}
+                                className="trv-form-control"
+                            />
+
+                            <p className="trv-image-upload-hint">
+                                Supported formats: JPG, PNG and WebP.
+                                {mode === "edit" && " Leave empty to keep the current image."}
+                            </p>
+                        </div>
+
+                        <div className="trv-image-preview-area">
+                            <label>Image Preview</label>
+                            {preview ? (
+                                <img src={preview} alt="Destination preview" />
+                            ) : (
+                                <div className="trv-image-preview-placeholder">
+                                    <i className="bi bi-image"></i>
+                                    <span>Image preview will appear here</span>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="trv-form-field">
+                            <label htmlFor="destination-image-name">
+                                Image Name / Alt Text <span>*</span>
+                            </label>
+                            <input
+                                id="destination-image-name"
+                                type="text"
+                                className="trv-form-control"
+                                placeholder="Describe this image"
+                                value={name}
+                                onChange={e => setName(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="trv-form-field">
+                            <label htmlFor="destination-image-order">
+                                Display Order <span>*</span>
+                            </label>
+                            <input
+                                id="destination-image-order"
+                                type="number"
+                                min="0"
+                                className="trv-form-control"
+                                value={order}
+                                onChange={e => setOrder(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="trv-image-primary-option">
+                            <div>
+                                <strong>Primary Image</strong>
+                                <p>Use this as the main image for the destination.</p>
+                            </div>
+
+                            <label className="trv-image-checkbox">
+                                <input
+                                    type="checkbox"
+                                    checked={isPrimary}
+                                    onChange={e => setIsPrimary(e.target.checked)}
+                                />
+                                <span>Set as primary</span>
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <div className="trv-image-form-actions">
+                        <button
+                            type="button"
+                            className="trv-btn-secondary"
+                            onClick={resetData}
+                            disabled={saving}
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            type="button"
+                            className="trv-btn-primary"
+                            onClick={handleAddImage}
+                            disabled={saving}
+                        >
+                            {saving
+                                ? "Saving..."
+                                : mode === "edit"
+                                    ? "Update Image"
+                                    : "Add Image"}
+                        </button>
+                    </div>
+                </div>
+            )}
+
+        </div>
+    );
 }

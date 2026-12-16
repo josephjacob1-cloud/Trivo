@@ -1,119 +1,108 @@
+
 import React from "react";
-import abt from '../assets/abt.jpg'
+import abt from "../assets/abt.jpg";
 import { useNavigate } from "react-router-dom";
 
 const AboutUs = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+
+  const features = [
+    {
+      icon: "🌍",
+      title: "Amazing Destinations",
+      description: "Discover beautiful places and memorable experiences around the world.",
+    },
+    {
+      icon: "🛡️",
+      title: "Trusted Service",
+      description: "Travel with confidence through reliable support and guidance.",
+    },
+    {
+      icon: "✈️",
+      title: "Curated Packages",
+      description: "Explore thoughtfully selected tours for different budgets and travel styles.",
+    },
+    {
+      icon: "💬",
+      title: "Personal Support",
+      description: "Get assistance and guidance throughout your travel planning journey.",
+    },
+  ];
+
   return (
-    <section className="py-5 bg-light">
-      <div className="container">
+    <main className="trv-about">
 
-        {/* Heading */}
-        <div className="text-center mb-5">
-          <h2 className="fw-bold " style={{color:'teal'}}>About Trivo World</h2>
-          <p className="lead text-muted">
-            Explore the world with confidence. We make every journey memorable.
+      {/* Page heading */}
+      <section className="trv-about-heading">
+        <span className="trv-about-eyebrow">DISCOVER TRIVO WORLD</span>
+        <h1>Travel Beyond the Ordinary</h1>
+        <p>
+          Explore the world with confidence. We make every journey memorable.
+        </p>
+      </section>
+
+      {/* About content */}
+      <section className="trv-about-main">
+        <div className="trv-about-image">
+          <img src={abt} alt="Discover the world with Trivo World" />
+          <div className="trv-about-image-caption">
+            <span>Explore more.</span>
+            <strong>Experience more.</strong>
+          </div>
+        </div>
+
+        <div className="trv-about-content">
+          <span className="trv-about-eyebrow">WHO WE ARE</span>
+          <h2>Your Trusted Travel Companion</h2>
+
+          <p>
+            <strong>Trivo World</strong> is your trusted travel partner,
+            helping you discover amazing destinations, unique experiences,
+            and unforgettable adventures around the globe.
           </p>
+
+          <p>
+            Whether you're planning a relaxing beach vacation, a thrilling
+            mountain trek, a cultural heritage tour, or an international
+            holiday, our platform connects you with carefully selected travel
+            packages designed to suit every budget and travel style.
+          </p>
+
+          <p>
+            Our mission is to make travel planning simple, enjoyable, and
+            affordable through an easy-to-use booking platform and reliable
+            travel information.
+          </p>
+
+          <button
+            className="trv-about-button"
+            onClick={() => navigate("/packages")}
+          >
+            Explore Packages <span>→</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="trv-about-features">
+        <div className="trv-about-features-heading">
+          <span className="trv-about-eyebrow">THE TRIVO ADVANTAGE</span>
+          <h2>Making Every Journey Special</h2>
+          <p>Everything you need to plan your next memorable adventure.</p>
         </div>
 
-        {/* About Section */}
-        <div className="row align-items-center">
-
-          {/* Image */}
-          <div className="col-lg-6 mb-4 mb-lg-0">
-            <img
-              src={abt}
-              alt="About Trivo World"
-              className="img-fluid rounded shadow"
-            />
-          </div>
-
-          {/* Content */}
-          <div className="col-lg-6">
-            <h3 className="fw-bold mb-3">
-              Your Trusted Travel Companion
-            </h3>
-
-            <p className="text-secondary">
-              <strong>Trivo World</strong> is your trusted travel partner,
-              helping you discover amazing destinations, unique experiences,
-              and unforgettable adventures around the globe.
-            </p>
-
-            <p className="text-secondary">
-              Whether you're planning a relaxing beach vacation, a thrilling
-              mountain trek, a cultural heritage tour, or an international
-              holiday, our platform connects you with carefully selected travel
-              packages designed to suit every budget and travel style.
-            </p>
-
-            <p className="text-secondary">
-              Our mission is to make travel planning simple, enjoyable, and
-              affordable through an easy-to-use booking platform and reliable
-              travel information.
-            </p>
-
-            <button className="btn btn-primary mt-3" onClick={(e)=>navigate('/packages')}>
-              Explore Packages
-            </button>
-          </div>
+        <div className="trv-about-features-grid">
+          {features.map((feature, index) => (
+            <div className="trv-about-feature" key={feature.title}>
+              <div className="trv-about-feature-icon">{feature.icon}</div>
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+            </div>
+          ))}
         </div>
+      </section>
 
-        {/* Features */}
-        <div className="row text-center mt-5">
-
-          <div className="col-md-3 mb-4">
-            <div className="card border-0 shadow-sm h-100">
-              <div className="card-body">
-                <h1>🌍</h1>
-                <h5>100+ Destinations</h5>
-                <p className="text-muted">
-                  Explore famous places across the world.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-md-3 mb-4">
-            <div className="card border-0 shadow-sm h-100">
-              <div className="card-body">
-                <h1>🛡️</h1>
-                <h5>Trusted Service</h5>
-                <p className="text-muted">
-                  Reliable travel partners and secure bookings.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-md-3 mb-4">
-            <div className="card border-0 shadow-sm h-100">
-              <div className="card-body">
-                <h1>💰</h1>
-                <h5>Affordable Packages</h5>
-                <p className="text-muted">
-                  Budget-friendly tours with great experiences.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-md-3 mb-4">
-            <div className="card border-0 shadow-sm h-100">
-              <div className="card-body">
-                <h1>📞</h1>
-                <h5>24/7 Support</h5>
-                <p className="text-muted">
-                  Assistance whenever you need it.
-                </p>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-    </section>
+    </main>
   );
 };
 

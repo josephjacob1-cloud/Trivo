@@ -1,24 +1,33 @@
-export default function Footer(){
-    return(<>
-         <footer className="bg-dark text-light py-4 mt-5 border-top">
-      <div className="container-md">
-        <div className="row align-items-center">
-          
-          {/* Left Side: Brand Name & Copyright */}
-          <div className="col-md-6 text-center text-md-start mb-3 mb-md-0">
-            <span className="fw-bold fs-5 me-2">Trivo World</span>
-            <small className="text-secondary">&copy; 2026. All rights reserved.</small>
+
+import { Link } from "react-router-dom";
+import "../css/style2.css";
+
+export default function Footer() {
+  return (
+    <footer className="trv-footer">
+      <div className="trv-footer-container">
+        <div className="trv-footer-main">
+          <div className="trv-footer-brand">
+            <Link to="/packages" className="trv-footer-logo">
+              Trivo <span>World</span>
+            </Link>
+            <p>Discover more. Travel better.</p>
           </div>
 
-          {/* Right Side: Quick Clean Links */}
-          <div className="col-md-6 text-center text-md-end">
-            <a href="#privacy" className="text-secondary text-decoration-none small me-3 hover-link">Privacy Policy</a>
-            <a href="#terms" className="text-secondary text-decoration-none small me-3 hover-link">Terms of Service</a>
-            <a href="#support" className="text-secondary text-decoration-none small">Support</a>
-          </div>
+          <nav className="trv-footer-links" aria-label="Footer navigation">
+            <a href="#privacy">Privacy Policy</a>
+            <a href="#terms">Terms of Service</a>
+            <a href="#support">Support</a>
+          </nav>
+        </div>
 
+        <div className="trv-footer-bottom">
+          <span>
+            © {new Date().getFullYear()} Trivo World. All rights reserved.
+          </span>
+          <span>Made for journeys worth remembering.</span>
         </div>
       </div>
     </footer>
-    </>)
+  );
 }

@@ -1,12 +1,12 @@
 
 import React from "react";
+import "../../css/style2.css";
 
 export default function ItineraryInput({
     days = 0,
     items = [],
     setItems
 }) {
-
     const updateItem = (index, field, value) => {
         setItems(prev =>
             (prev || []).map((item, i) =>
@@ -17,23 +17,26 @@ export default function ItineraryInput({
         );
     };
 
+    const dayCount = Math.max(0, Number(days) || 0);
+
     return (
-        <div className="mt-3">
+        <div className="trv-itinerary-form">
 
-            <h6 className="mb-3">Package Itinerary</h6>
+            <div className="trv-itinerary-form-heading">
+                <div>
+                    <h6>Daily Itinerary</h6>
+                    <p>Plan the activities and experiences for each day.</p>
+                </div>
 
-            <div
-                style={{
-                    maxHeight: "400px",
-                    overflowY: "auto",
-                    overflowX: "hidden",
-                    paddingRight: "10px"
-                }}
-            >
+                <span className="trv-itinerary-day-count">
+                    {dayCount} Days
+                </span>
+            </div>
 
-                {Array.from(
-                    { length: Math.max(0, Number(days) || 0) },
-                    (_, index) => {
+            <div className="trv-itinerary-form-list">
+
+                {dayCount > 0 ? (
+                    Array.from({ length: dayCount }, (_, index) => {
                         const item = items[index] || {
                             day: index + 1,
                             title: "",
@@ -42,59 +45,70 @@ export default function ItineraryInput({
 
                         return (
                             <div
-                                className="card mb-3 p-3"
+                                className="trv-itinerary-day"
                                 key={index}
                             >
+                                <div className="trv-itinerary-day-heading">
+                                    <span className="trv-itinerary-day-number">
+                                        {String(index + 1).padStart(2, "0")}
+                                    </span>
 
-                                <h6 className="mb-3">
-                                    Day {index + 1}
-                                </h6>
-
-                                {/* Day Title */}
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Day Title
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        placeholder={`Enter Day ${index + 1} title`}
-                                        value={item.title}
-                                        onChange={(e) =>
-                                            updateItem(
-                                                index,
-                                                "title",
-                                                e.target.value
-                                            )
-                                        }
-                                    />
+                                    <div>
+                                        <h6>Day {index + 1}</h6>
+                                        <span>Daily activities and schedule</span>
+                                    </div>
                                 </div>
 
-                                {/* Day Description */}
-                                <div className="mb-2">
-                                    <label className="form-label">
-                                        Description
-                                    </label>
+                                <div className="trv-itinerary-day-fields">
 
-                                    <textarea
-                                        className="form-control"
-                                        rows="3"
-                                        placeholder={`Enter Day ${index + 1} description`}
-                                        value={item.description}
-                                        onChange={(e) =>
-                                            updateItem(
-                                                index,
-                                                "description",
-                                                e.target.value
-                                            )
-                                        }
-                                    />
+                                    <div className="trv-form-group">
+                                        <label className="trv-form-label">
+                                            Day Title
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            className="trv-form-control"
+                                            placeholder={`Enter Day ${index + 1} title`}
+                                            value={item.title || ""}
+                                            onChange={(e) =>
+                                                updateItem(
+                                                    index,
+                                                    "title",
+                                                    e.target.value
+                                                )
+                                            }
+                                        />
+                                    </div>
+
+                                    <div className="trv-form-group">
+                                        <label className="trv-form-label">
+                                            Description
+                                        </label>
+
+                                        <textarea
+                                            className="trv-form-control trv-itinerary-description"
+                                            rows="3"
+                                            placeholder={`Describe the activities for Day ${index + 1}`}
+                                            value={item.description || ""}
+                                            onChange={(e) =>
+                                                updateItem(
+                                                    index,
+                                                    "description",
+                                                    e.target.value
+                                                )
+                                            }
+                                        />
+                                    </div>
+
                                 </div>
-
                             </div>
                         );
-                    }
+                    })
+                ) : (
+                    <div className="trv-itinerary-no-days">
+                        Enter the number of package days to create the itinerary.
+                    </div>
                 )}
 
             </div>

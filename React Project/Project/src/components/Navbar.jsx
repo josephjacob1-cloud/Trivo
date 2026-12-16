@@ -1,148 +1,196 @@
-import { useContext, useEffect } from "react"
-import UserContext from "./UserContext"
-import Logo from "../assets/logo-noBG.png"
-import LogoBG from "../assets/logo.png"
-import '../css/style.css'
-import { NavLink, replace, useLocation, useNavigate } from "react-router-dom"
-import { logoutUser } from "../utils/authUtils"
+
+import { useContext, useEffect, useState } from "react";
+import UserContext from "./UserContext";
+import LogoBG from "../assets/logo.png";
+import "../css/style2.css";
+import { NavLink, useLocation } from "react-router-dom";
+import { logoutUser } from "../utils/authUtils";
 
 export default function Navbar() {
-    const user = useContext(UserContext)
-    const navigate = useNavigate()
-    const access_token = localStorage.getItem("access_token");
-    const userName = localStorage.getItem("name") ? localStorage.getItem("name") : "guest";
-    const role = localStorage.getItem("role");
+    const user = useContext(UserContext);
     const location = useLocation();
-    const packagePath =
-        // role === "customer" ? "/customer/packages" :
-        // role === "agent" ? "/agent/packages" :
-        "/packages";
 
-    const isPackagesActive =
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const access_token = localStorage.getItem("access_token");
+    const userName = localStorage.getItem("name") || "Guest";
+    const role = localStorage.getItem("role");
+
+    const closeMenu = () => setMenuOpen(false);
+
+    const onLogOut = () => {
+        closeMenu();
+        logoutUser();
+    };
+
+    useEffect(() => {
+        if (location.pathname !== "/consultant/addnew") {
+            user.setConsultants(null);
+        }
+
+        closeMenu();
+    }, [location.pathname]);
+
+    const navClass = ({ isActive }) =>
+        `trv-nav-link ${isActive ? "active" : ""}`;
+
+    const packageIsActive =
         location.pathname.startsWith("/packages") ||
         location.pathname.startsWith("/customer/packages") ||
         location.pathname.startsWith("/agent/packages") ||
         location.pathname.startsWith("/consultant/packages");
-    const onLogOut = () => {
-        logoutUser();
-    }
 
-    useEffect(() => {
-        console.log('urlPath : ' + location.pathname)
-        if (location.pathname !== '/consultant/addnew') {
-            user.setConsultants(null)
-        }
-    }, [location]);
-    return (<>
+    return (
+        <header className="trv-navbar-wrapper">
+            <nav className="trv-navbar">
+                <div className="trv-navbar-container">
 
-        <div>
-            <nav className="navbar navbar-expand-lg bg-body-tertiary shadow-sm">
-                <div className="container-md">
-
-                    <a className="navbar-brand d-flex align-items-center fw-bold fs-4" href="#home">
-                        <img
-                            src={LogoBG}
-                            alt="Logo"
-                            width="40"
-                            height="40"
-                            className="d-inline-block align-top me-2 rounded-circle"
-                        />
-                        Trivo World
-                    </a>
-
-
-                    <button
-                        className="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#trivoNavbarMenu"
-                        aria-controls="trivoNavbarMenu"
-                        aria-expanded="false"
-                        aria-label="Toggle navigation"
+                    {/* Brand */}
+                    <NavLink
+                        to="/"
+                        className="trv-navbar-brand"
+                        onClick={closeMenu}
                     >
-                        <span className="navbar-toggler-icon"></span>
+                        <img src={LogoBG} alt="Trivo World" />
+                        <span>
+                            Trivo <strong>World</strong>
+                        </span>
+                    </NavLink>
+
+                    {/* Mobile menu toggle */}
+                    <button
+                        type="button"
+                        className={`trv-navbar-toggle ${menuOpen ? "open" : ""}`}
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        aria-label="Toggle navigation"
+                        aria-expanded={menuOpen}
+                    >
+                        <span></span>
+                        <span></span>
+                        <span></span>
                     </button>
 
-                    <div className="NavBar">
-                        <NavLink to={''} end><span className="nav-link">Home</span></NavLink>
-                        <NavLink to={packagePath}
-                            className={isPackagesActive ? "active" : ""}>
-                            <span className="nav-link">Packages</span>
-                        </NavLink>
+                    {/* Navigation */}
+                    <div
+                        className={`trv-navbar-menu ${menuOpen ? "show" : ""}`}
+                    >
+                        <div className="trv-navbar-links">
 
-                        {/* <NavLink to={'consultant'}><span className="nav-link" >Consultant</span></NavLink>
-                        <NavLink to={'mybooking'}><span className="nav-link" >My Bookings</span></NavLink> */}
-                        {role === "customer" && (
-                            <>
-                                <NavLink to="/customer/mybooking">
-                                    <span className="nav-link">My Bookings</span>
-                                </NavLink>
-                            </>
-                        )}
-                        {role === "agent" && (
-                            <>
-                                <NavLink to="/package/add">
-                                    <span className="nav-link">Add Package</span>
-                                </NavLink>
-                                <NavLink to="/agent/allBookings">
-                                    <span className="nav-link">All Bookings</span>
-                                </NavLink>
-                                <NavLink to="/agent/users">
-                                    <span className="nav-link">Users</span>
-                                </NavLink>
-                            </>
-                        )}
+                            <NavLink
+                                to="/"
+                                end
+                                className={navClass}
+                                onClick={closeMenu}
+                            >
+                                Home
+                            </NavLink>
 
-                        {/* {role === "agent" && (
-                            <>
-                                <NavLink to="/agent/consultant">
-                                    <span className="nav-link">Consultant</span>
+                            <NavLink
+                                to="/packages"
+                                className={`trv-nav-link ${packageIsActive ? "active" : ""}`}
+                                onClick={closeMenu}
+                            >
+                                Packages
+                            </NavLink>
+
+                            {/* Customer navigation */}
+                            {role === "customer" && (
+                                <NavLink
+                                    to="/customer/mybooking"
+                                    className={navClass}
+                                    onClick={closeMenu}
+                                >
+                                    My Bookings
                                 </NavLink>
-                            </>
-                        )} */}
-                        <NavLink to={'contact'}><span className="nav-link" >Contact</span></NavLink>
-                        <NavLink to={'about'}><span className="nav-link" >About</span></NavLink>
-                        <NavLink to={'login'}><span className="nav-link" onClick={(e) => onLogOut()} style={{ cursor: 'pointer' }}>
-                            {
-                                !access_token ? 'Login' : 'LogOut'
-                            }
-                        </span></NavLink>
-                        <NavLink to={'profile'}> <span><i className="bi bi-person-square colTeal"></i> {userName.toUpperCase()}</span></NavLink>
+                            )}
+
+                            {/* Agent navigation */}
+                            {role === "agent" && (
+                                <>
+                                    <NavLink
+                                        to="/package/add"
+                                        className={navClass}
+                                        onClick={closeMenu}
+                                    >
+                                        Add Package
+                                    </NavLink>
+
+                                    <NavLink
+                                        to="/agent/allBookings"
+                                        className={navClass}
+                                        onClick={closeMenu}
+                                    >
+                                        All Bookings
+                                    </NavLink>
+
+                                    <NavLink
+                                        to="/agent/users"
+                                        className={navClass}
+                                        onClick={closeMenu}
+                                    >
+                                        Users
+                                    </NavLink>
+                                </>
+                            )}
+
+                            <NavLink
+                                to="/contact"
+                                className={navClass}
+                                onClick={closeMenu}
+                            >
+                                Contact
+                            </NavLink>
+
+                            <NavLink
+                                to="/about"
+                                className={navClass}
+                                onClick={closeMenu}
+                            >
+                                About
+                            </NavLink>
+                        </div>
+
+                        {/* Account actions */}
+                        <div className="trv-navbar-account">
+
+                            {!access_token ? (
+                                <NavLink
+                                    to="/login"
+                                    className="trv-login-btn"
+                                    onClick={closeMenu}
+                                >
+                                    Login
+                                    <i className="bi bi-arrow-right"></i>
+                                </NavLink>
+                            ) : (
+                                <>
+                                    <NavLink
+                                        to="/profile"
+                                        className="trv-profile-link"
+                                        onClick={closeMenu}
+                                    >
+                                        <span className="trv-profile-avatar">
+                                            {userName.charAt(0).toUpperCase()}
+                                        </span>
+                                        <span className="trv-profile-name">
+                                            {userName}
+                                        </span>
+                                    </NavLink>
+
+                                    <button
+                                        type="button"
+                                        className="trv-logout-btn"
+                                        onClick={onLogOut}
+                                    >
+                                        <i className="bi bi-box-arrow-right"></i>
+                                        Logout
+                                    </button>
+                                </>
+                            )}
+                        </div>
                     </div>
-
-                    {/* <div className="collapse navbar-collapse" id="trivoNavbarMenu">
-                        <ul className="navbar-nav ms-auto fw-medium gap-2">
-                            <li className="nav-item">
-                                <NavLink to={''}><span className="nav-link activ">Home</span></NavLink>
-                            </li>
-                            <li className="nav-item">
-                                <NavLink to={'packages'}><span className="nav-link" >Packages</span></NavLink>
-                            </li>
-                            <li className="nav-item">
-                                <NavLink to={'consultant'}><span className="nav-link" >Consultant</span></NavLink>
-                            </li>
-                            <li className="nav-item">
-                                <NavLink to={'mybooking'}><span className="nav-link" >My Bookings</span></NavLink>
-                            </li>
-                            <li className="nav-item">
-                                <NavLink to={'contact'}><span className="nav-link" >Contact</span></NavLink>
-                            </li>
-                            <li className="nav-item">
-                                <NavLink to={'about'}><span className="nav-link" >About</span></NavLink>
-                            </li>
-                            <li className="nav-item">
-                                <NavLink to={'login'}><span className="nav-link" >
-                                    {
-                                        !user.isLogin ? 'Login' :'LogOut'
-                                    }
-                                </span></NavLink>
-                            </li>
-                        </ul>
-                    </div> */}
-
                 </div>
             </nav>
-        </div>
-
-    </>)
+        </header>
+    );
 }
