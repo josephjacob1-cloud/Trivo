@@ -509,7 +509,7 @@ export default function PackageCreate() {
                   </div>
                 </div>
 
-                <div className="trv-destination-list">
+                <div className="trv-destination-picker-list">
                   {filteredDestinations.map((item) => (
                     <label className="trv-destination-option" key={item.id}>
                       <input

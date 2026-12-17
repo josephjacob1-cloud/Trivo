@@ -27,8 +27,8 @@ export default function DestinationList() {
 
             const data = await getAllDestinations(false);
             setDestination(Array.isArray(data) ? data : []);
-        } catch (error) {
-            setError(error?.message || "Unable to load destinations.");
+        } catch (err) {
+            setError(err?.message || "Unable to load destinations.");
         } finally {
             setLoading(false);
         }
@@ -50,33 +50,31 @@ export default function DestinationList() {
             }
 
             setDestination(prev =>
-                prev.map(destination =>
-                    destination.id === id
-                        ? { ...destination, active: isActive }
-                        : destination
+                prev.map(item =>
+                    item.id === id
+                        ? { ...item, active: isActive }
+                        : item
                 )
             );
 
             setMessage(
                 `Destination successfully ${isActive ? "activated" : "deactivated"}.`
             );
-        } catch (error) {
-            setMessage(
-                error?.message || "Unable to update destination status."
-            );
+        } catch (err) {
+            setMessage(err?.message || "Unable to update destination status.");
         } finally {
             setUpdatingIds(prev => prev.filter(item => item !== id));
         }
     };
 
-    const filteredDestinations = destinations.filter(destination => {
+    const filteredDestinations = destinations.filter(item => {
         const search = searchTerm.toLowerCase();
 
         return (
-            (destination.name || "").toLowerCase().includes(search) ||
-            (destination.city || "").toLowerCase().includes(search) ||
-            (destination.country || "").toLowerCase().includes(search) ||
-            (destination.category || "").toLowerCase().includes(search)
+            (item.name || "").toLowerCase().includes(search) ||
+            (item.city || "").toLowerCase().includes(search) ||
+            (item.country || "").toLowerCase().includes(search) ||
+            (item.category || "").toLowerCase().includes(search)
         );
     });
 
@@ -86,6 +84,7 @@ export default function DestinationList() {
     return (
         <div className="trv-destination-list">
 
+            {/* Header */}
             <div className="trv-destination-list-header">
                 <div>
                     <span className="trv-destination-list-eyebrow">
@@ -108,6 +107,7 @@ export default function DestinationList() {
                 </button>
             </div>
 
+            {/* Summary */}
             <div className="trv-destination-summary">
                 <div>
                     <span>Total Destinations</span>
@@ -127,6 +127,7 @@ export default function DestinationList() {
                 </div>
             </div>
 
+            {/* Table */}
             <div className="trv-destination-table-section">
 
                 <div className="trv-destination-table-toolbar">
@@ -152,21 +153,19 @@ export default function DestinationList() {
                     </div>
                 )}
 
-                {error && (
+                {loading ? (
+                    <div className="trv-destination-list-loading">
+                        <span className="trv-spinner"></span>
+                        <p>Loading destinations...</p>
+                    </div>
+                ) : error ? (
                     <div className="trv-destination-list-error">
                         <span>{error}</span>
                         <button type="button" onClick={getDestinations}>
                             Retry
                         </button>
                     </div>
-                )}
-
-                {loading ? (
-                    <div className="trv-destination-list-loading">
-                        <span className="trv-spinner"></span>
-                        <p>Loading destinations...</p>
-                    </div>
-                ) : error ? null : filteredDestinations.length === 0 ? (
+                ) : filteredDestinations.length === 0 ? (
                     <div className="trv-destination-list-empty">
                         <i className="bi bi-geo-alt"></i>
                         <h4>No destinations found</h4>
@@ -178,110 +177,30 @@ export default function DestinationList() {
                     </div>
                 ) : (
                     <div className="trv-destination-table-wrapper">
-                        <table className="trv-destination-table">
+                        <table className="consultantTable trv-destination-table">
                             <thead>
                                 <tr>
-                                    <th className="trv-destination-number">#</th>
+                                    <th>No</th>
                                     <th>Destination</th>
                                     <th>Location</th>
                                     <th>Category</th>
                                     <th>Description</th>
                                     <th>Status</th>
-                                    <th className="trv-destination-actions-heading">
-                                        Actions
-                                    </th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 {filteredDestinations.map((destination, index) => (
-                                    <tr key={destination.id}>
-                                        <td>{index + 1}</td>
-
-                                        <td>
-                                            <div className="trv-destination-name">
-                                                <strong>{destination.name}</strong>
-                                                {destination.nickname && (
-                                                    <span>{destination.nickname}</span>
-                                                )}
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <div className="trv-destination-location">
-                                                <strong>{destination.city}</strong>
-                                                <span>{destination.country}</span>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <span className="trv-destination-category-tag">
-                                                {destination.category || "—"}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <span
-                                                className="trv-destination-description-text"
-                                                title={destination.description || ""}
-                                            >
-                                                {destination.description || "—"}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <span className={`trv-destination-status ${
-                                                destination.active ? "active" : "inactive"
-                                            }`}>
-                                                {destination.active ? "Active" : "Inactive"}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <div className="trv-destination-actions">
-
-                                                <button
-                                                    type="button"
-                                                    title="Manage destination images"
-                                                    aria-label="Manage destination images"
-                                                    onClick={() => {
-                                                        userData.setDestination(destination);
-                                                        navigate("/package/adddestination/imageDestination");
-                                                    }}
-                                                >
-                                                    <i className="bi bi-images"></i>
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    title="Edit destination"
-                                                    aria-label="Edit destination"
-                                                    onClick={() => {
-                                                        userData.setDestination(destination);
-                                                        navigate("/package/adddestination");
-                                                    }}
-                                                >
-                                                    <i className="bi bi-pencil-square"></i>
-                                                </button>
-
-                                                <label className="trv-destination-toggle">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={Boolean(destination.active)}
-                                                        disabled={updatingIds.includes(destination.id)}
-                                                        onChange={e =>
-                                                            handleStatusChange(
-                                                                destination.id,
-                                                                e.target.checked
-                                                            )
-                                                        }
-                                                    />
-                                                    <span className="trv-destination-toggle-track"></span>
-                                                </label>
-
-                                            </div>
-                                        </td>
-                                    </tr>
+                                    <Details
+                                        key={destination.id}
+                                        des={destination}
+                                        id={index + 1}
+                                        setDestination={setDestination}
+                                        navigate={navigate}
+                                        onStatusChange={handleStatusChange}
+                                        updating={updatingIds.includes(destination.id)}
+                                    />
                                 ))}
                             </tbody>
                         </table>
@@ -289,5 +208,98 @@ export default function DestinationList() {
                 )}
             </div>
         </div>
+    );
+}
+
+function Details({
+    des,
+    id,
+    navigate,
+    setDestination,
+    onStatusChange,
+    updating
+}) {
+    const userData = useContext(UserContext);
+
+    return (
+        <tr>
+            <td>{id}</td>
+
+            <td>
+                <div className="trv-destination-name">
+                    <strong>{des.name}</strong>
+                    {des.nickname && <span>{des.nickname}</span>}
+                </div>
+            </td>
+
+            <td>
+                <div className="trv-destination-location">
+                    <strong>{des.city}</strong>
+                    <span>{des.country}</span>
+                </div>
+            </td>
+
+            <td>
+                <span className="trv-destination-category-tag">
+                    {des.category || "—"}
+                </span>
+            </td>
+
+            <td>
+                <span
+                    className="trv-destination-description-text"
+                    title={des.description || ""}
+                >
+                    {des.description || "—"}
+                </span>
+            </td>
+
+            <td>
+                <span className={`trv-destination-status ${
+                    des.active ? "active" : "inactive"
+                }`}>
+                    {des.active ? "Active" : "Inactive"}
+                </span>
+            </td>
+
+            <td>
+                <div className="trv-destination-actions">
+                    <button
+                        type="button"
+                        title="Manage destination images"
+                        onClick={() => {
+                            userData.setDestination(des);
+                            navigate("/package/adddestination/imageDestination");
+                        }}
+                    >
+                        <i className="bi bi-images"></i>
+                    </button>
+
+                    <button
+                        type="button"
+                        title="Edit destination"
+                        onClick={() => {
+                            setDestination(prev => prev);
+                            userData.setDestination(des);
+                            navigate("/package/adddestination");
+                        }}
+                    >
+                        <i className="bi bi-pencil-square"></i>
+                    </button>
+
+                    <label className="trv-destination-toggle">
+                        <input
+                            type="checkbox"
+                            checked={Boolean(des.active)}
+                            disabled={updating}
+                            onChange={e =>
+                                onStatusChange(des.id, e.target.checked)
+                            }
+                        />
+                        <span className="trv-destination-toggle-track"></span>
+                    </label>
+                </div>
+            </td>
+        </tr>
     );
 }
