@@ -25,10 +25,11 @@ def student_name():
 
 @pytest.fixture
 def student_list():
-    return ["Sanju", "Akhil","Nandana","Mani"]
+    return ["Sanju", "Akhil", "Nandana", "Mani"]
 
 def test_student_name(student_name):
     assert get_student_name(student_name)  == "John"
 
 def test_student_list(student_list):
     assert student_list[0] == "Sanju"
+    

@@ -42,3 +42,8 @@ def check_scholarship(avg):
 
 def get_student_name(name):
     return name
+
+def check_age(age):
+    if age >= 18:
+        return "Eligible"
+    return "Not Eligible"
