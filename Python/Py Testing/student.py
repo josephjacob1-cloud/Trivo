@@ -47,3 +47,8 @@ def check_age(age):
     if age >= 18:
         return "Eligible"
     return "Not Eligible"
+
+def check_result(mark):
+    if mark >=50:
+        return "Pass"
+    return "Fail"

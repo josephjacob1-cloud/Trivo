@@ -11467,3 +11467,44 @@
     width: 100%;
     min-width: 950px;
 }
+
+
+/* Fix: Package Create itinerary form layout */
+.trv-itinerary-form-list .trv-itinerary-day {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 18px;
+}
+
+.trv-itinerary-form-list .trv-itinerary-day-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.trv-itinerary-form-list .trv-itinerary-day-fields {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 14px;
+}
+
+.trv-itinerary-form-list .trv-form-group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+}
+
+.trv-itinerary-form-list .trv-form-group label {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.trv-itinerary-form-list .trv-form-group input,
+.trv-itinerary-form-list .trv-form-group textarea {
+    width: 100%;
+    max-width: 100%;
+}
